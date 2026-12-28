@@ -1,0 +1,14 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lardawan and Zackris//Wedding//EN
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:20270519-lz@zaxrist.github.io
+DTSTAMP:20261228T160000Z
+DTSTART:20270519T110000Z
+SUMMARY:Lardawan & Zackris - Wedding reception
+LOCATION:Dewan Tok Pawang\, Kampung Tasek\, Pengkalan Hulu\, Perak\, Malaysia
+GEO:5.6635311;100.978553
+URL:https://www.google.com/maps?q=5.6635311,100.978553
+END:VEVENT
+END:VCALENDAR

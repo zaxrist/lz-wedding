@@ -1,0 +1,291 @@
+:root {
+  color-scheme: light;
+  --paper: #fff9f0;
+  --ink: #522e23;
+  --gold: #ac7638;
+  --leaf: #394f3f;
+  --rule: #ba905b80;
+  --script: "Great Vibes", "Edwardian Script ITC", "Snell Roundhand", "Monotype Corsiva", "URW Chancery L", cursive;
+  --serif: "Cormorant Garamond", "Palatino Linotype", Georgia, serif;
+  --body: var(--serif);
+  --bar: 72px;
+}
+:root:lang(th) {
+  --serif: "Noto Serif Thai", "Leelawadee UI", serif;
+  --body: "Sarabun", "Leelawadee UI", sans-serif;
+}
+* { box-sizing: border-box }
+html { scroll-behavior: smooth; scroll-padding-top: var(--bar) }
+body { margin: 0; font: 500 1.3rem/1.45 var(--body); background: var(--paper); color: var(--ink); text-align: center }
+body::after {
+  content: ""; position: fixed; inset: 0; z-index: 10; pointer-events: none; opacity: .14;
+  background: url("data:image/svg+xml,%3Csvg width='170' height='170' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.65' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.6'/%3E%3C/svg%3E");
+  mix-blend-mode: multiply;
+}
+h1,h2,h3,p { margin: 0; font-weight: inherit; text-wrap: balance }
+h2 { font: 600 clamp(2.35rem,4.3vw,4.6rem)/1.16 var(--serif); margin: 1.25rem 0 .6rem }
+a { text-decoration: none; color: inherit }
+button { cursor: pointer; font: inherit; color: inherit; border: 0; background: none; padding: 0 }
+svg { width: 1.2em; height: 1.2em; flex-shrink: 0; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.6 }
+.library { position: absolute; width: 0; height: 0 }
+[hidden] { display: none !important }
+:focus-visible { outline: 3px solid #bf723a; outline-offset: 5px }
+::selection { background: #efd0b6; color: #392012 }
+
+/* The cover is one continuous sheet. Keep the roof finial below the opening button. */
+.cover {
+  position: relative; isolation: isolate; overflow: hidden; height: 100vh;
+  /* Leave space for the lettering on short, wide laptop screens. */
+  height: max(680px,100svh,calc(35vw + 290px),55vw);
+  --scene: max(55%,35vw);
+  --scale: min(max(6.8px,1svh),max(6px,calc(2svh - .65vw),.45vw));
+  background: radial-gradient(ellipse at center, #fffdf8, transparent 68%), var(--paper);
+}
+.landscape {
+  position: absolute; bottom: 0; left: 0; width: 100%; height: var(--scene);
+  mask-image: linear-gradient(transparent,black 9%); transform-origin: center bottom;
+  animation: settle 2s ease-out both;
+}
+/* Crop the outer garden on phones. On wide screens split the crop between
+   the sky and the path, keeping both the roof tip and the couple visible. */
+.landscape img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 45% }
+.blooms {
+  position: absolute; pointer-events: none; top: -2%; width: min(37vw,58svh);
+  aspect-ratio: 3/2; background: url(assets/flowers.jpg) center/contain no-repeat;
+  mix-blend-mode: multiply; transform-origin: center top;
+  animation: unfurl 1.6s cubic-bezier(.2,.65,.24,1) both;
+}
+.left { left: -2% }
+.right { right: -2%; scale: -1 1; transform-origin: center top }
+.tools { z-index: 2; position: absolute; top: clamp(15px,3vw,38px); right: clamp(15px,3vw,42px); display: flex; gap: 9px }
+.tools > * {
+  position: relative; display: flex; align-items: center; justify-content: center; gap: 7px; font: 700 14px var(--serif);
+  height: 44px; padding: 0 14px; border-radius: 30px; background: #fffcf4f5; border: 1px solid var(--rule);
+  box-shadow: 0 3px 15px #4d261622; transition: background .25s;
+}
+.tools > *:hover { background: white }
+#motion { width: 44px; padding: 0 }
+.tools .language { padding: 0 3px; gap: 0; font: 700 16px "Cormorant Garamond", Georgia, serif }
+.language button { padding: 0 12px; min-width: 44px; height: 100%; border-radius: inherit; white-space: nowrap }
+.language button[lang="th"] { font: 500 15px "Sarabun", sans-serif }
+.language button:hover { background: #eee6d8 }
+.language button[aria-pressed="true"] { background: var(--leaf); color: white; box-shadow: inset 0 0 0 3px var(--paper) }
+.play, .still .pause { display: none }
+.still .play { display: block }
+.cover-copy {
+  position: relative; height: calc(105% - var(--scene)); display: flex; flex-direction: column;
+  align-items: center; justify-content: center; padding-top: calc(1.8 * var(--scale));
+}
+.cover-copy > * { animation: arrive 1s cubic-bezier(.2,.65,.25,1) backwards }
+.emblem { color: var(--gold); position: relative; margin-bottom: calc(1.4 * var(--scale)) }
+.emblem svg { display: block; height: calc(6.4 * var(--scale)); width: auto; aspect-ratio: 80/56 }
+.emblem::after { content: ""; position: absolute; top: 0; right: 20%; width: 5px; height: 5px; border-radius: 50%; background: #fff7ce; box-shadow: 0 0 8px 3px #ffd37c; animation: glint 4s ease infinite }
+.kicker {
+  font: 700 clamp(.87rem,1.23vw,1.18rem)/1.45 var(--serif);
+  letter-spacing: .27em; text-transform: uppercase; color: #81502d;
+}
+.ruled, .divider { display: flex; align-items: center; justify-content: center; gap: 1.2em }
+.ruled::before, .ruled::after, .divider::before, .divider::after {
+  content: ""; width: clamp(38px,6.4vw,110px); height: 7px; background: var(--gold);
+  clip-path: polygon(0 43%,92% 43%,96% 0,100% 50%,96% 100%,92% 57%,0 57%);
+}
+.ruled::after, .divider::after { transform: scaleX(-1) }
+.cover-copy .kicker { animation-delay: .13s }
+h1, .signature { font: 400 min(8.9vw,calc(14 * var(--scale)))/1.21 var(--script) }
+h1 {
+  display: flex; align-items: center; gap: .23em; white-space: nowrap;
+  margin: calc(2.45 * var(--scale)) 0 calc(1.4 * var(--scale)); color: #5c3225;
+}
+h1 span { animation: lettering 1.45s .2s cubic-bezier(.18,.59,.25,1) backwards }
+h1 span:last-child { animation-delay: .48s }
+h1 i, .signature i, .monogram i { font: italic 500 .65em/1 "Cormorant Garamond",Georgia,serif; color: var(--gold) }
+.cover-date {
+  display: flex; gap: .95em; align-items: center; font: 600 clamp(17px, min(1.8vw,2.9svh),32px)/1.25 var(--serif);
+  text-transform: uppercase; letter-spacing: .105em; color: #57392c;
+}
+.cover-date b { width: .26em; height: .26em; transform: rotate(45deg); background: var(--gold) }
+.cover-copy time { animation-delay: .48s }
+.button {
+  min-height: 50px; display: inline-flex; align-items: center; justify-content: center; gap: .65em;
+  border: 1px solid var(--leaf); padding: .76em 1.6em; border-radius: 40px; background: var(--leaf); color: #fffcf4;
+  font: 700 1.04rem/1.25 var(--serif); letter-spacing: .025em;
+  transition: transform .3s, box-shadow .3s, background .3s;
+}
+.open {
+  position: relative; min-height: clamp(50px,6.4svh,66px); margin-top: calc(3.2 * var(--scale)); padding-inline: 2em;
+  font-size: clamp(1rem,1.32vw,1.32rem); box-shadow: 0 5px 17px #4e3d1726;
+}
+.open::after { content: ""; position: absolute; inset: 4px; border-radius: inherit; border: 1px solid #e8c89488 }
+.open svg { color: #f9dcac }
+.cover-copy .open { animation-delay: .63s }
+.outline { color: var(--leaf); background: transparent; border-color: #394f3f90 }
+.light { background: var(--paper); color: var(--leaf); border-color: var(--paper) }
+.button:hover { transform: translateY(-3px); box-shadow: 0 6px 14px #33160924 }
+.outline:hover { background: #394f3f0d }
+.button:active { transform: scale(.97) }
+
+/* Inside the invitation */
+nav {
+  position: sticky; top: 0; z-index: 4; height: var(--bar); background: #fffaf2f5; backdrop-filter: blur(14px);
+  border-block: 1px solid var(--rule); display: flex; align-items: center; gap: clamp(1rem,4vw,4rem);
+  padding-inline: max(5vw,(100vw - 1120px)/2); font: 700 1rem var(--serif); text-transform: uppercase; letter-spacing: .12em;
+}
+nav a, footer a { display: inline-flex; align-items: center; min-height: 44px; transition: color .3s }
+nav a:hover, nav [aria-current], footer a:hover, .number:hover { color: #98562f; text-decoration: underline; text-underline-offset: .35em }
+.monogram { margin-right: auto; text-transform: none; font: 400 2.1rem var(--script); letter-spacing: 0; gap: .18em }
+section:not(.cover),footer { padding: clamp(4.5rem,9vw,9rem) 1.25rem; position: relative; overflow: hidden; isolation: isolate }
+.divider { margin-bottom: 1.8rem; color: var(--gold); gap: .8em }
+.divider svg { width: 48px; height: 34px }
+.divider::before,.divider::after { width: min(16vw,130px) }
+.letter::before,.letter::after {
+  position: absolute; content: ""; pointer-events: none; width: min(43%,620px); aspect-ratio: 3/2;
+  background: url(assets/flowers.jpg) center/cover; mix-blend-mode: multiply; z-index: -1;
+}
+.letter::before { top: -2%; left: -5% }
+.letter::after { bottom: -2%; right: -5%; transform: rotate(180deg) }
+.parents { font: 600 clamp(1.4rem,2.3vw,2rem)/1.45 var(--serif); margin: 1.4rem auto }
+.message { max-width: 36rem; margin: 1rem auto 2rem; line-height: 1.6; text-wrap: pretty }
+.signature { font-size: clamp(3rem,6.1vw,6.2rem); margin-top: .3em }
+.closing { font: italic 600 clamp(1.2rem,2vw,1.6rem) var(--serif); color: #78432b; margin-top: 1.2em }
+.event { color: var(--paper); background: radial-gradient(ellipse at 50% 100%, #47604e, transparent 76%), #314636 }
+.event::after {
+  content: ""; position: absolute; inset: 17px; outline: 1px solid #d8bc8766;
+  border: 1px solid #d8bc8744; outline-offset: 5px; pointer-events: none;
+}
+.event .kicker { color: #f0d29e }
+.event .ruled::before,.event .ruled::after { background: #d6b68a }
+.clock { display: flex; max-width: 580px; margin: 2.7rem auto; font: 600 .85rem var(--serif); letter-spacing: .13em; text-transform: uppercase }
+.clock > div { width: 25%; position: relative }
+.clock > div + div::before { content: ""; height: 50%; width: 1px; background: #edc78d73; left: 0; top: 18%; position: absolute }
+.clock strong {
+  display: block; color: #f7daae; font: 500 clamp(2.8rem,5.6vw,5rem)/1 var(--serif);
+  font-variant-numeric: lining-nums tabular-nums; letter-spacing: 0; margin-bottom: .2em;
+}
+.clock[hidden] + a { margin-top: 2rem }
+.venue { background: linear-gradient(#fff9f0 5%,#fff9f0cf 55%,#fff9f0a1) }
+.venue::before,.venue::after {
+  content: ""; position: absolute; bottom: 0; width: 32%; height: 95%; z-index: -1;
+  background: url(assets/garden.jpg) left bottom / auto 100% no-repeat;
+  mask-image: linear-gradient(90deg, black, transparent 98%); opacity: .74;
+}
+.venue::before { left: 0 }
+.venue::after { right: 0; transform: scaleX(-1) }
+address { font-style: normal; margin-block: 1rem 2rem }
+.actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .75rem }
+.reply { background: #f4e9db }
+.contacts { max-width: 770px; margin: 3rem auto 0; display: grid; grid-template-columns: repeat(2,1fr) }
+.contact + .contact { border-left: 1px solid var(--rule) }
+.contact h3 { font: 600 2rem var(--serif) }
+.number { display: inline-block; padding: .5rem; font-variant-numeric: lining-nums }
+.contact .actions { margin-top: 1rem }
+.contact .button { padding: .65em 1.15em }
+footer .blooms { transform-origin: center; top: auto; bottom: -1%; width: min(30vw,430px); rotate: 180deg; animation: none }
+footer .left { scale: -1 1 }
+footer .right { scale: 1 }
+footer .signature { margin: .2em auto; font-size: clamp(2.35rem,5vw,5rem) }
+footer a { gap: .45em; font: 600 1.06rem var(--serif) }
+footer a svg { width: 1em }
+.credit { display: block; margin-top: 1.6rem; font: 500 .76rem/1.5 "Cormorant Garamond",Georgia,serif; letter-spacing: .06em; color: #705446 }
+dialog { background: var(--paper); border: 1px solid var(--rule); color: var(--ink); padding: 3.5rem 1.5rem 2rem; border-radius: 20px; width: min(400px,92%); text-align: center }
+dialog[open] { animation: arrive .45s ease-out }
+dialog::backdrop { background: #24180ec2; backdrop-filter: blur(5px) }
+.close { position: absolute; right: .65rem; top: .65rem; padding: .5rem }
+dialog .button { display: flex; width: 100%; margin-top: .8rem }
+dialog h2 { font-size: 2.4rem; margin-bottom: 1.6rem }
+html:has(dialog[open]) { overflow: hidden }
+
+/* Airborne petals are separate from the illustration. */
+.petals,.shower { position: absolute; pointer-events: none; inset: 0; overflow: hidden }
+.shower { position: fixed; z-index: 7 }
+.petals i, .shower i {
+  position: absolute; left: var(--x); top: -5%; width: var(--size); height: calc(var(--size) * .67);
+  border-radius: 90% 15% 95% 25%; background: linear-gradient(145deg,#e48f70,#ffc8a7 54%,#fff0dc);
+  animation: drift var(--duration) var(--delay) linear infinite;
+}
+.petals i:nth-child(4n), .shower i:nth-child(3n) { background: linear-gradient(140deg,#ad792f,#fae19d); height: var(--size); scale: .56; border-radius: 50% }
+.shower i { top: 0; animation: scatter 1.9s var(--delay) cubic-bezier(.18,.52,.55,1) both }
+.reveal.seen { animation: arrive .95s cubic-bezier(.2,.7,.2,1) both }
+@keyframes settle { from { transform: scale(1.035); opacity: .25 } }
+@keyframes arrive { from { opacity: 0; transform: translateY(24px) } }
+@keyframes lettering { from { opacity: 0; filter: blur(5px); transform: translateY(12px) } }
+@keyframes unfurl { from { opacity: 0; transform: translateY(-15%) rotate(-4deg) } }
+@keyframes glint { 0%,36%,100% { opacity: 0; transform: scale(.2) } 17% { opacity: 1; transform: scale(1.2) } }
+@keyframes drift {
+  0% { opacity: 0; transform: translate(0,0) }
+  12%,70% { opacity: .75 }
+  45% { transform: translate(var(--wind),51vh) rotate(190deg) rotateX(135deg) }
+  100% { opacity: 0; transform: translate(0,110vh) rotate(420deg) rotateX(345deg) }
+}
+@keyframes scatter {
+  from { transform: translate(0,0) rotate(15deg) }
+  33% { transform: translate(calc(var(--wind) * .66),-20vh) rotate(175deg) }
+  to { transform: translate(var(--wind),65vh) rotate(650deg) rotateX(230deg); opacity: 0 }
+}
+.still, .still * { scroll-behavior: auto; animation: none !important; transition: none !important }
+.still .petals, .still .shower, .still .emblem::after { display: none }
+@media (prefers-reduced-motion: reduce) {
+  html:not(.motion-on), html:not(.motion-on) * { animation: none !important; transition: none !important; scroll-behavior: auto }
+}
+
+:lang(th) :is(.kicker, .cover-date, nav, .clock, .button) { letter-spacing: normal }
+html:lang(th) body { font-size: 1.15rem }
+html:lang(th) :where(h1,.signature) { font: 500 min(6.7vw,calc(10 * var(--scale,1svh)))/1.6 var(--serif) }
+html:lang(th) .signature { font-size: clamp(2rem,5vw,4rem) }
+html:lang(th) h2:not(.kicker) { font-size: clamp(1.75rem,3.6vw,3.2rem); line-height: 1.5 }
+html:lang(th) .closing { font-style: normal }
+html:lang(th) .button { font-family: var(--body); font-weight: 500 }
+
+@media (max-width: 760px) {
+  :root { --bar: 62px }
+  body { font-size: 1.18rem }
+  .cover { height: max(695px,100svh); --scene: 43%; --scale: max(6.95px,1svh) }
+  .cover-copy { height: 60%; padding-top: 54px }
+  .emblem svg { height: clamp(36px,5.4svh,56px) }
+  .emblem { margin-bottom: 10px }
+  .kicker { letter-spacing: .2em; font-size: .83rem }
+  .ruled { gap: .8em }
+  .cover .blooms { top: -3px; width: 53vw }
+  .tools { top: 12px; left: 0; right: 0; justify-content: center; gap: 6px }
+  .tools .language { font-size: 14px }
+  .language button { padding: 0 clamp(6px,2vw,12px) }
+  h1 {
+    flex-direction: column; font-size: min(18.8vw,10.1svh); line-height: 1.08;
+    gap: 0; margin: calc(2.3 * var(--scale)) 0 calc(2 * var(--scale));
+  }
+  h1 i { font-size: .48em; line-height: .88 }
+  .cover-date { font-size: clamp(.83rem,3.8vw,1.18rem); gap: .65em; letter-spacing: .06em }
+  .open { margin-top: calc(2.5 * var(--scale)); min-height: 49px; padding-inline: 1.75em }
+  nav { font-size: clamp(.78rem,3.3vw,.95rem); letter-spacing: .055em; gap: 4vw }
+  .monogram { font-size: 1.7rem }
+  .letter::before,.letter::after { width: 55%; top: 0; left: 0 }
+  .letter::after { top: auto; left: auto; bottom: 0; right: 0 }
+  .letter .reveal { padding: 1.5rem 0 }
+  .letter .message, .reply .message { padding-inline: 4vw; max-width: 490px }
+  .signature { font-size: 9.8vw }
+  .clock { font-size: .68rem; letter-spacing: .05em; margin: 2rem auto }
+  .event h2 { font-size: clamp(2rem,8.5vw,3.4rem) }
+  .event p:not(.kicker) { font-size: 1.05rem }
+  .venue::before,.venue::after { height: 63%; width: 21%; opacity: .38 }
+  .actions { gap: .55rem }
+  .button:not(.open) { font-size: 1rem; padding-inline: 1.15em }
+  .contacts { grid-template-columns: 1fr; gap: 1.8rem; margin-top: 1.75rem }
+  .contact + .contact { border: 0; border-top: 1px solid var(--rule); padding-top: 1.8rem }
+  footer .blooms { width: 45vw }
+  footer .signature { font-size: 9.7vw }
+  html:lang(th) h1 { font-size: min(13vw,7svh); line-height: 1.42 }
+  html:lang(th) .signature { font-size: 7.6vw }
+  html:lang(th) .cover-date { font-size: min(4.1vw,1.15rem) }
+  html:lang(th) .kicker { font-size: 1rem }
+  html:lang(th) nav { font-size: min(3.8vw,1rem) }
+}
+@media (max-width: 360px) {
+  .cover-date { gap: .5em; letter-spacing: .025em }
+  .monogram { font-size: 1.45rem }
+  .button:not(.open) { padding-inline: .88em }
+}
+@media (min-width: 761px) and (max-aspect-ratio: 1/1) {
+  .cover { --scene: 50% }
+  .cover .blooms { width: 43vw }
+  h1 { font-size: 9.4vw }
+  .cover-date { font-size: 2.35vw }
+}
