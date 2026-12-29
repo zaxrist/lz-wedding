@@ -103,10 +103,13 @@
     </section>
     <section id="rsvp" class="reply">
       <div class="reveal">
-        <p class="kicker ruled"><span data-ms="Maklum balas" data-th="ตอบรับคำเชิญ">Kindly reply</span></p>
-        <h2><span data-ms="Dapatkah anda hadir?" data-th="ท่านจะมาร่วมงานได้ไหม">Will you join us?</span></h2>
-        <p id="reply-date" hidden><span data-ms="Sila balas selewat-lewatnya pada" data-th="กรุณาตอบรับภายในวันที่">Please reply by</span> <time></time> <span data-ms="(waktu Malaysia)" data-th="(เวลามาเลเซีย)">(Malaysia time)</span></p>
-        <p id="reply-closed" class="reply-saved" role="status" hidden data-ms="Pengesahan kehadiran dalam talian ditutup. Sila hubungi keluarga kami." data-th="ปิดรับคำตอบออนไลน์แล้ว กรุณาติดต่อครอบครัวของเรา">Online RSVPs are closed. Please contact our family below.</p>
+        <p id="reply-kicker" class="kicker ruled"><span data-ms="Maklum balas" data-th="ตอบรับคำเชิญ">Kindly reply</span></p>
+        <h2 id="reply-question"><span data-ms="Dapatkah anda hadir?" data-th="ท่านจะมาร่วมงานได้ไหม">Will you join us?</span></h2>
+        <p id="reply-date" hidden><span data-ms="Untuk membantu kami membuat persiapan, kami amat menghargai jawapan anda sebelum atau pada" data-th="เพื่อให้เราเตรียมงานได้อย่างพร้อมเพรียง รบกวนแจ้งการเข้าร่วมงานภายในวันที่">To help us plan, we’d love to hear from you by</span> <time></time> <span data-ms="(waktu Malaysia)" data-th="(เวลามาเลเซีย)">(Malaysia time)</span></p>
+        <div id="reply-closed" role="status" hidden>
+          <h2 data-ms="Terima kasih" data-th="ขอบคุณจากใจ">Thank you</h2>
+          <p class="reply-saved" data-ms="Jika anda sudah memberi jawapan, kami telah menerimanya. Jika anda ingin memberi jawapan atau mengubah rancangan, sila hubungi keluarga kami melalui telefon atau WhatsApp di bawah. Kami sedia membantu." data-th="หากคุณตอบรับแล้ว เราได้รับคำตอบของคุณเรียบร้อยแล้ว หากต้องการแจ้งหรือเปลี่ยนแปลงการเข้าร่วมงาน สามารถโทรหรือส่งข้อความทาง WhatsApp ถึงครอบครัวของเราตามช่องทางด้านล่างได้เลย เรายินดีช่วยเสมอ">If you’ve already replied, you’re all set. If you’d still like to RSVP or your plans have changed, please call or WhatsApp our family below. We’d love to hear from you.</p>
+        </div>
         <form id="guest-reply" method="post" hidden>
           <div id="verification">
           <label class="field">
@@ -193,7 +196,7 @@
     <div class="divider"><svg aria-hidden="true"><use href="#lotus"/></svg></div>
     <p class="signature"><span data-ms="Lardawan" data-th="ลัดดาวัลย์">Lardawan</span> <i>&amp;</i> <span data-ms="Zackris" data-th="แซคคริส">Zackris</span></p>
     <a href="#home"><svg aria-hidden="true"><use href="#up"/></svg> <span data-ms="Kembali ke atas" data-th="กลับด้านบน">Back to top</span></a>
-    <small class="credit" lang="en">© 2027 · Created by Zackris · <span id="version">v1.0.4</span></small>
+    <small class="credit" lang="en">© 2027 · Created by Zackris · <span id="version">v1.0.5</span></small>
   </footer>
   <dialog id="calendar-options" aria-labelledby="calendar-heading">
     <button type="button" class="close" aria-label="Close"><svg aria-hidden="true"><use href="#close"/></svg></button>

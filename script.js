@@ -92,8 +92,9 @@ function showSchedule(info) {
     date.parentElement.hidden = false;
   } else if (!info.open) {
     date.parentElement.hidden = reply.hidden = true;
-    document.querySelector("#contact-help").hidden = true;
-    document.querySelector("#contact-alternative").hidden = true;
+    for (const id of ["reply-kicker", "reply-question", "reply-success", "review-again", "contact-help", "contact-alternative"]) {
+      document.getElementById(id).hidden = true;
+    }
     document.querySelector("#reply-closed").hidden = false;
   }
 }
