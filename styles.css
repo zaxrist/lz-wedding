@@ -51,8 +51,8 @@ svg { width: 1.2em; height: 1.2em; flex-shrink: 0; fill: none; stroke: currentCo
 .landscape img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 45% }
 .blooms {
   position: absolute; pointer-events: none; top: -2%; width: min(37vw,58svh);
-  aspect-ratio: 3/2; background: url(assets/flowers.jpg) center/contain no-repeat;
-  mix-blend-mode: multiply; transform-origin: center top;
+  aspect-ratio: 3/2; background: url(assets/flowers.png) center/contain no-repeat;
+  transform-origin: center top;
   animation: unfurl 1.6s cubic-bezier(.2,.65,.24,1) both;
 }
 .left { left: -2% }
@@ -139,7 +139,7 @@ section:not(.cover),footer { padding: clamp(4.5rem,9vw,9rem) 1.25rem; position: 
 .divider::before,.divider::after { width: min(16vw,130px) }
 .letter::before,.letter::after {
   position: absolute; content: ""; pointer-events: none; width: min(43%,620px); aspect-ratio: 3/2;
-  background: url(assets/flowers.jpg) center/cover; mix-blend-mode: multiply; z-index: -1;
+  background: url(assets/flowers.png) center/contain no-repeat; z-index: -1;
 }
 .letter::before { top: -2%; left: -5% }
 .letter::after { bottom: -2%; right: -5%; transform: rotate(180deg) }
@@ -173,13 +173,34 @@ section:not(.cover),footer { padding: clamp(4.5rem,9vw,9rem) 1.25rem; position: 
 address { font-style: normal; margin-block: 1rem 2rem }
 .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .75rem }
 .reply { background: #f4e9db }
+#guest-reply, .reply-saved {
+  width: min(100%, 34rem); margin: 2rem auto; padding: clamp(1.1rem,4vw,2.3rem);
+  border: 1px solid var(--rule); background: var(--paper); border-radius: 1rem;
+  box-shadow: 0 10px 28px #7348220b;
+}
+#guest-reply { text-align: left; font: 600 1.1rem/1.45 var(--body) }
+#guest-reply .field, #guest-reply fieldset { display: block; margin: 0 0 1.3rem; padding: 0; border: 0; min-width: 0 }
+#guest-reply legend { padding: 0 }
+.field input,.field textarea,.choices label {
+  display: block; margin-top: .4rem; border: 1px solid var(--rule); border-radius: .55rem;
+  background: #fffdf9; padding: .75rem; font: 1rem/1.5 system-ui,sans-serif; color: var(--ink);
+  width: 100%; resize: vertical;
+}
+.choices { display: grid; gap: .5rem; margin-top: .4rem }
+.choices label { display: flex; align-items: center; gap: .65em; margin: 0; font: inherit; cursor: pointer }
+.choices input { accent-color: var(--leaf); width: 17px; height: 17px; margin: 0; flex-shrink: 0 }
+.choices label:has(:checked) { background: #e6ede4; border-color: var(--leaf); color: var(--leaf) }
+#guest-reply .button { width: 100% }
+#guest-reply .button:disabled { opacity: .75; cursor: progress }
+.reply-error { margin-top: 1rem; color: #942e26 }
+.reply-saved { color: var(--leaf); font-weight: 600 }
 .contacts { max-width: 770px; margin: 3rem auto 0; display: grid; grid-template-columns: repeat(2,1fr) }
 .contact + .contact { border-left: 1px solid var(--rule) }
 .contact h3 { font: 600 2rem var(--serif) }
 .number { display: inline-block; padding: .5rem; font-variant-numeric: lining-nums }
 .contact .actions { margin-top: 1rem }
 .contact .button { padding: .65em 1.15em }
-footer .blooms { transform-origin: center; top: auto; bottom: -1%; width: min(30vw,430px); rotate: 180deg; animation: none }
+footer .blooms { z-index: -1; transform-origin: center; top: auto; bottom: -1%; width: min(30vw,430px); rotate: 180deg; animation: none }
 footer .left { scale: -1 1 }
 footer .right { scale: 1 }
 footer .signature { margin: .2em auto; font-size: clamp(2.35rem,5vw,5rem) }
@@ -244,7 +265,7 @@ html:lang(th) .button { font-family: var(--body); font-weight: 500 }
   .emblem { margin-bottom: 10px }
   .kicker { letter-spacing: .2em; font-size: .83rem }
   .ruled { gap: .8em }
-  .cover .blooms { top: -3px; width: 53vw }
+  .cover .blooms { top: -3px; width: 47vw }
   .tools { top: 12px; left: 0; right: 0; justify-content: center; gap: 6px }
   .tools .language { font-size: 14px }
   .language button { padding: 0 clamp(6px,2vw,12px) }

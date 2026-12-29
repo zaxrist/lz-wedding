@@ -72,6 +72,69 @@ languages.forEach(button => button.addEventListener("click", () => {
 }));
 document.querySelector(".tools").hidden = false;
 
+// The publisher fills this public web app URL after checking its health.
+const rsvpEndpoint = "https://script.google.com/macros/s/AKfycbyUkiPZP-SNhG4PNKwExeh2d0wYpVIcM6vOmpiYXCBUPALBvbbKcOuhjkZLWw-bHwmY/exec";
+const reply = document.querySelector("#guest-reply");
+if (rsvpEndpoint) {
+  const submit = reply.querySelector("button");
+  const error = reply.querySelector(".reply-error");
+  const saved = document.querySelector(".reply-saved");
+  let submissionId;
+  let pending = false;
+
+  reply.addEventListener("input", () => {
+    submissionId = undefined;
+    error.hidden = true;
+  });
+  reply.addEventListener("submit", async event => {
+    event.preventDefault();
+    if (pending || reply.hidden || !reply.reportValidity()) return;
+    const data = new URLSearchParams(new FormData(reply));
+    // Reuse the same ID after a timeout so a retry cannot add a second row.
+    submissionId ??= Array.from(crypto.getRandomValues(new Uint8Array(16)),
+      byte => byte.toString(16).padStart(2, "0")).join("");
+    data.set("replyId", submissionId);
+    data.set("language", root.lang);
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 30000);
+    function setBusy(busy) {
+      pending = busy;
+      for (const control of reply.elements) control.disabled = busy;
+      submit.firstElementChild.hidden = busy;
+      submit.lastElementChild.hidden = !busy;
+      reply.setAttribute("aria-busy", String(busy));
+    }
+    setBusy(true);
+    error.hidden = true;
+    try {
+      const response = await fetch(rsvpEndpoint, {
+        method: "POST", body: data, signal: controller.signal, credentials: "omit"
+      });
+      const receipt = await response.json();
+      if (!response.ok || receipt.service !== "lz-wedding-rsvp-v2" ||
+          receipt.ok !== true || receipt.id !== submissionId) throw new Error("Missing receipt");
+      reply.reset();
+      reply.hidden = true;
+      saved.hidden = false;
+      saved.focus();
+    } catch {
+      error.hidden = false;
+    } finally {
+      clearTimeout(timeout);
+      setBusy(false);
+    }
+  });
+  document.querySelector("#contact-help").hidden = true;
+  document.querySelector("#contact-alternative").hidden = false;
+  reply.hidden = false;
+} else if (location.protocol === "file:" || ["localhost", "127.0.0.1"].includes(location.hostname)) {
+  // Allow a local review before the owner connects Google Sheets.
+  reply.addEventListener("submit", event => event.preventDefault());
+  reply.querySelector("button").hidden = true;
+  reply.querySelector(".preview-note").hidden = false;
+  reply.hidden = false;
+}
+
 const clock = document.querySelector(".clock");
 const digits = clock.querySelectorAll("strong");
 const reception = Date.parse(document.querySelector(".cover-date").dateTime);
