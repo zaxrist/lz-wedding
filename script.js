@@ -51,6 +51,8 @@ function setLanguage(language) {
     }
   }
   updateMotionLabel();
+  const deadline = document.querySelector("#reply-date time");
+  if (deadline.dateTime) formatDeadline(deadline);
 }
 
 function setMotion(on) {
@@ -75,63 +77,104 @@ document.querySelector(".tools").hidden = false;
 // The publisher fills this public web app URL after checking its health.
 const rsvpEndpoint = "https://script.google.com/macros/s/AKfycbyUkiPZP-SNhG4PNKwExeh2d0wYpVIcM6vOmpiYXCBUPALBvbbKcOuhjkZLWw-bHwmY/exec";
 const reply = document.querySelector("#guest-reply");
-if (rsvpEndpoint) {
-  const submit = reply.querySelector("button");
-  const error = reply.querySelector(".reply-error");
-  const saved = document.querySelector(".reply-saved");
-  let submissionId;
-  let pending = false;
+function formatDeadline(node) {
+  node.textContent = new Intl.DateTimeFormat({ en: "en-GB", ms: "ms-MY", th: "th-TH" }[root.lang],
+    { dateStyle: "long", timeZone: "UTC" }).format(new Date(node.dateTime));
+}
 
-  reply.addEventListener("input", () => {
-    submissionId = undefined;
-    error.hidden = true;
-  });
+function showSchedule(info) {
+  if (info.service !== "lz-wedding-rsvp-v3" || typeof info.open !== "boolean") return;
+  const date = document.querySelector("#reply-date time");
+  if (info.deadline && info.open) {
+    date.dateTime = info.deadline;
+    formatDeadline(date);
+    date.parentElement.hidden = false;
+  } else if (!info.open) {
+    date.parentElement.hidden = reply.hidden = true;
+    document.querySelector("#contact-help").hidden = true;
+    document.querySelector("#contact-alternative").hidden = true;
+    document.querySelector("#reply-closed").hidden = false;
+  }
+}
+if (rsvpEndpoint) {
+  fetch(rsvpEndpoint, { credentials: "omit", cache: "no-store" })
+    .then(response => response.json()).then(showSchedule)
+    .catch(() => {}); // Offline or unavailable. The server checks again on every POST.
+}
+// Keep the invitation out of the URL sent to GitHub. Preserve it across section jumps.
+let invite = new URLSearchParams(location.hash.slice(1)).get("invite");
+try {
+  if (invite !== null) sessionStorage.setItem("lz-invite", invite);
+  else if (location.hash) invite = sessionStorage.getItem("lz-invite");
+  else sessionStorage.removeItem("lz-invite");
+} catch { /* The current page still works without storage. */ }
+window.addEventListener("hashchange", () => {
+  const next = new URLSearchParams(location.hash.slice(1)).get("invite");
+  if (next !== null && next !== invite) location.reload();
+});
+
+if (rsvpEndpoint && /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(invite)) {
+  const submit = reply.querySelector("button");
+  const [check, send, busy] = submit.children;
+  const error = reply.querySelector(".submit-error");
+  const invalid = reply.querySelector(".verify-error");
+  const saved = document.querySelector(".reply-saved");
+  const verified = reply.querySelector("#verified");
+  const digits = reply.elements.namedItem("digits");
+  const plus = reply.querySelector('[value="plus-one"]');
+  let submitting = false;
+
+  reply.addEventListener("input", () => { error.hidden = invalid.hidden = true; });
   reply.addEventListener("submit", async event => {
     event.preventDefault();
-    if (pending || reply.hidden || !reply.reportValidity()) return;
+    if (submit.disabled || reply.hidden || !reply.reportValidity()) return;
     const data = new URLSearchParams(new FormData(reply));
-    // Reuse the same ID after a timeout so a retry cannot add a second row.
-    submissionId ??= Array.from(crypto.getRandomValues(new Uint8Array(16)),
-      byte => byte.toString(16).padStart(2, "0")).join("");
-    data.set("replyId", submissionId);
+    data.set("invite", invite);
+    data.set("action", submitting ? "submit" : "verify");
     data.set("language", root.lang);
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 30000);
-    function setBusy(busy) {
-      pending = busy;
-      for (const control of reply.elements) control.disabled = busy;
-      submit.firstElementChild.hidden = busy;
-      submit.lastElementChild.hidden = !busy;
-      reply.setAttribute("aria-busy", String(busy));
-    }
-    setBusy(true);
-    error.hidden = true;
+    error.hidden = invalid.hidden = check.hidden = send.hidden = true;
+    busy.hidden = false;
+    submit.disabled = reply.elements.guest.readOnly = digits.readOnly = true;
+    reply.querySelector("fieldset").disabled = reply.elements.note.disabled = true;
+    reply.setAttribute("aria-busy", "true");
     try {
       const response = await fetch(rsvpEndpoint, {
         method: "POST", body: data, signal: controller.signal, credentials: "omit"
       });
       const receipt = await response.json();
-      if (!response.ok || receipt.service !== "lz-wedding-rsvp-v2" ||
-          receipt.ok !== true || receipt.id !== submissionId) throw new Error("Missing receipt");
-      reply.reset();
-      reply.hidden = true;
-      saved.hidden = false;
-      saved.focus();
+      if (!response.ok || receipt.service !== "lz-wedding-rsvp-v3") throw new Error();
+      if (receipt.open === false) {
+        showSchedule(receipt);
+      } else if (receipt.ok !== true) {
+        (submitting ? error : invalid).hidden = false;
+      } else if (receipt.received === true) {
+        reply.reset();
+        reply.hidden = true;
+        saved.hidden = false;
+        saved.focus();
+      } else if (!submitting && receipt.name && [1, 2].includes(receipt.seats)) {
+        submitting = true;
+        reply.querySelector("#verification").hidden = true;
+        verified.querySelector("bdi").textContent = receipt.name;
+        plus.disabled = plus.parentElement.hidden = receipt.seats === 1;
+        verified.hidden = false;
+        verified.querySelector(".guest-name").focus();
+      } else throw new Error();
     } catch {
       error.hidden = false;
     } finally {
       clearTimeout(timeout);
-      setBusy(false);
+      submit.disabled = false;
+      reply.elements.guest.readOnly = digits.readOnly = check.hidden = submitting;
+      send.hidden = reply.querySelector("fieldset").disabled = reply.elements.note.disabled = !submitting;
+      busy.hidden = true;
+      reply.setAttribute("aria-busy", "false");
     }
   });
   document.querySelector("#contact-help").hidden = true;
   document.querySelector("#contact-alternative").hidden = false;
-  reply.hidden = false;
-} else if (location.protocol === "file:" || ["localhost", "127.0.0.1"].includes(location.hostname)) {
-  // Allow a local review before the owner connects Google Sheets.
-  reply.addEventListener("submit", event => event.preventDefault());
-  reply.querySelector("button").hidden = true;
-  reply.querySelector(".preview-note").hidden = false;
   reply.hidden = false;
 }
 

@@ -104,12 +104,22 @@
       <div class="reveal">
         <p class="kicker ruled"><span data-ms="Maklum balas" data-th="ตอบรับคำเชิญ">Kindly reply</span></p>
         <h2><span data-ms="Dapatkah anda hadir?" data-th="ท่านจะมาร่วมงานได้ไหม">Will you join us?</span></h2>
+        <p id="reply-date" hidden><span data-ms="Sila balas selewat-lewatnya pada" data-th="กรุณาตอบรับภายในวันที่">Please reply by</span> <time></time> <span data-ms="(waktu Malaysia)" data-th="(เวลามาเลเซีย)">(Malaysia time)</span></p>
+        <p id="reply-closed" class="reply-saved" role="status" hidden data-ms="Pengesahan kehadiran dalam talian ditutup. Sila hubungi keluarga kami." data-th="ปิดรับคำตอบออนไลน์แล้ว กรุณาติดต่อครอบครัวของเรา">Online RSVPs are closed. Please contact our family below.</p>
         <form id="guest-reply" method="post" hidden>
+          <div id="verification">
           <label class="field">
-            <span data-ms="Nama penuh" data-th="ชื่อและนามสกุล">Full name</span>
+            <span data-ms="Nama penuh seperti dalam jemputan" data-th="ชื่อและนามสกุลตามคำเชิญ">Full name as invited</span>
             <input name="guest" autocomplete="name" maxlength="100" required pattern=".*\S.*">
           </label>
-          <fieldset>
+          <label class="field">
+            <span data-ms="Empat digit terakhir nombor WhatsApp anda" data-th="เลข 4 ตัวท้ายของเบอร์โทรศัพท์ที่ใช้กับ WhatsApp">Last four digits of your WhatsApp number</span>
+            <input name="digits" type="password" inputmode="numeric" autocomplete="off" maxlength="4" pattern="[0-9]{4}" required>
+          </label>
+          </div>
+          <div id="verified" hidden>
+          <p class="guest-name" tabindex="-1"><span data-ms="Khas untuk" data-th="เรียน">Dear</span> <bdi></bdi></p>
+          <fieldset disabled>
             <legend data-ms="Kehadiran" data-th="การเข้าร่วมงาน">Attendance</legend>
             <div class="choices">
               <label><input type="radio" name="attendance" value="solo" required><span data-ms="Saya akan hadir seorang diri" data-th="มาร่วมงานคนเดียว">I’ll attend on my own</span></label>
@@ -119,18 +129,20 @@
           </fieldset>
           <label class="field">
             <span data-ms="Catatan atau ucapan untuk pengantin (pilihan)" data-th="หมายเหตุหรือคำอวยพร (ไม่บังคับ)">Remarks or wishes (optional)</span>
-            <textarea name="note" rows="3" maxlength="500"></textarea>
+            <textarea disabled name="note" rows="3" maxlength="500"></textarea>
           </label>
+          </div>
           <input type="text" name="website" tabindex="-1" autocomplete="off" hidden>
           <button class="button" type="submit">
-            <span data-ms="Hantar jawapan" data-th="ส่งคำตอบ">Send RSVP</span>
+            <span data-ms="Semak jemputan" data-th="ตรวจสอบคำเชิญ">Check invitation</span>
+            <span hidden data-ms="Hantar jawapan" data-th="ส่งคำตอบ">Send RSVP</span>
             <span hidden data-ms="Sedang menghantar…" data-th="กำลังส่ง…">Sending…</span>
           </button>
-          <p class="preview-note" hidden data-ms="Pratonton sahaja. Jawapan tidak akan disimpan." data-th="ตัวอย่างเท่านั้น ระบบจะไม่บันทึกคำตอบ">Preview only. Replies won’t be saved.</p>
-          <p class="reply-error" role="alert" hidden data-ms="Kami belum dapat mengesahkan jawapan anda. Cuba lagi atau hubungi keluarga kami." data-th="ยังยืนยันการบันทึกไม่ได้ กรุณาลองอีกครั้งหรือติดต่อครอบครัวของเรา">We couldn’t confirm your reply. Please retry or contact our family below.</p>
+          <p class="verify-error reply-error" role="alert" hidden data-ms="Semak nama penuh, pautan dan empat digit anda. Selepas lima percubaan gagal, tunggu 15 minit atau hubungi keluarga kami." data-th="โปรดตรวจสอบชื่อและนามสกุล ลิงก์ และเลข 4 ตัวท้าย หากผิด 5 ครั้ง โปรดรอ 15 นาทีหรือติดต่อครอบครัวเรา">Please check your full name, link and four digits. After five failed attempts, wait 15 minutes or contact our family.</p>
+          <p class="submit-error reply-error" role="alert" hidden data-ms="Kami belum dapat mengesahkan jawapan anda. Cuba lagi atau hubungi keluarga kami." data-th="ยังยืนยันการบันทึกไม่ได้ กรุณาลองอีกครั้งหรือติดต่อครอบครัวของเรา">We couldn’t confirm your reply. Please retry or contact our family below.</p>
         </form>
         <p class="reply-saved" tabindex="-1" role="status" hidden data-ms="Terima kasih. Jawapan anda telah direkodkan." data-th="ขอบคุณ เราบันทึกคำตอบของท่านแล้ว">Thank you. We’ve saved your reply.</p>
-        <p class="message" id="contact-help"><span data-ms="Sila telefon atau WhatsApp salah seorang wakil keluarga dengan nama penuh anda. Maklumkan sama ada anda akan hadir seorang diri, bersama seorang tetamu atau tidak dapat hadir." data-th="กรุณาโทรหรือส่งข้อความทาง WhatsApp ถึงผู้ติดต่อท่านใดท่านหนึ่งด้านล่าง แจ้งชื่อและนามสกุล พร้อมระบุว่าจะมาคนเดียว มาพร้อมผู้ติดตาม 1 ท่าน หรือไม่สามารถมาร่วมงานได้">Please call or WhatsApp either contact below with your full name. Let us know if you’ll attend alone, bring one guest or can’t attend.</span></p>
+        <p class="message" id="contact-help" data-ms="Untuk memberi maklum balas, buka pautan jemputan peribadi dalam WhatsApp atau hubungi keluarga kami." data-th="กรุณาเปิดลิงก์คำเชิญส่วนตัวใน WhatsApp เพื่อตอบรับ หรือติดต่อครอบครัวของเรา">To RSVP, open your personal invitation link in WhatsApp or contact our family below.</p>
         <p class="message" id="contact-alternative" hidden data-ms="Jika ada pertanyaan atau perubahan, hubungi keluarga kami." data-th="หากมีข้อสงสัยหรือต้องการเปลี่ยนแปลงคำตอบ กรุณาติดต่อครอบครัวของเรา">For questions or changes, call or WhatsApp our family.</p>
         <div class="contacts">
         <div class="contact">
@@ -158,7 +170,7 @@
     <div class="divider"><svg aria-hidden="true"><use href="#lotus"/></svg></div>
     <p class="signature"><span data-ms="Lardawan" data-th="ลัดดาวัลย์">Lardawan</span> <i>&amp;</i> <span data-ms="Zackris" data-th="แซคคริส">Zackris</span></p>
     <a href="#home"><svg aria-hidden="true"><use href="#up"/></svg> <span data-ms="Kembali ke atas" data-th="กลับด้านบน">Back to top</span></a>
-    <small class="credit" lang="en">© 2027 · Created by Zackris · <span id="version">v1.0.2</span></small>
+    <small class="credit" lang="en">© 2027 · Created by Zackris · <span id="version">v1.0.3</span></small>
   </footer>
   <dialog id="calendar-options" aria-labelledby="calendar-heading">
     <button type="button" class="close" aria-label="Close"><svg aria-hidden="true"><use href="#close"/></svg></button>

@@ -173,6 +173,8 @@ section:not(.cover),footer { padding: clamp(4.5rem,9vw,9rem) 1.25rem; position: 
 address { font-style: normal; margin-block: 1rem 2rem }
 .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .75rem }
 .reply { background: #f4e9db }
+.guest-name { margin: 0 0 1.3rem; text-align: center; color: var(--leaf); font-size: 1.65rem; overflow-wrap: anywhere }
+#verification input[name="digits"] { text-align: center; letter-spacing: .45em; font-size: 1.4rem }
 #guest-reply, .reply-saved {
   width: min(100%, 34rem); margin: 2rem auto; padding: clamp(1.1rem,4vw,2.3rem);
   border: 1px solid var(--rule); background: var(--paper); border-radius: 1rem;
