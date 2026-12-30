@@ -10,9 +10,9 @@
   <link rel="preload" as="image" href="assets/garden.jpg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=v1.0.8">
   <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&amp;family=Great+Vibes&amp;family=Noto+Serif+Thai:wght@500;600&amp;family=Sarabun:wght@400;500&amp;display=swap">
-  <script src="script.js" defer></script>
+  <script src="script.js?v=v1.0.8" defer></script>
 </head>
 <body>
   <svg class="library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -112,6 +112,8 @@
           <p><strong data-ms="Lokasi" data-th="สถานที่">Location</strong><br>Dewan Tok Pawang, Kampung Tasek, Pengkalan Hulu, Perak</p>
         </div>
         <form id="guest-reply" method="post" hidden>
+          <div id="identity">
+          <p class="step-note" id="lookup-hint" data-ms="Sila masukkan nama dan nombor telefon anda untuk memberi jawapan atau menyemak jawapan terdahulu." data-th="กรุณากรอกชื่อและเบอร์โทรศัพท์เพื่อตอบรับหรือตรวจสอบคำตอบเดิม">Enter your name and phone number to RSVP or review your earlier reply.</p>
           <label class="field">
             <span data-ms="Nama penuh (untuk urusan tempat duduk)" data-th="ชื่อและนามสกุล (สำหรับจัดเตรียมที่นั่ง)">Your full name for the seating plan</span>
             <input name="guest" autocomplete="name" maxlength="100" required pattern=".*\S.*">
@@ -132,7 +134,19 @@
             <small id="phone-hint" data-ms="Masukkan nombor tempatan atau tampal nombor penuh dengan kod negara (+)." data-th="กรอกเบอร์ในประเทศ หรือวางเบอร์เต็มพร้อมรหัสประเทศ (+)">Enter a local number or paste the full number with its + country code.</small>
             <p id="phone-error" class="phone-error reply-error" role="alert" hidden data-ms="Sila semak kod negara dan masukkan nombor telefon penuh anda." data-th="กรุณาตรวจสอบรหัสประเทศและกรอกหมายเลขโทรศัพท์ให้ครบ">Please check the country code and enter your full phone number.</p>
           </div>
-          <fieldset>
+          </div>
+          <div id="existing" hidden>
+            <h3 tabindex="-1" data-ms="Terima kasih, kami sudah menerima jawapan anda!" data-th="ขอบคุณค่ะ เราได้รับคำตอบของคุณแล้ว">Thank you, we’ve already received your RSVP!</h3>
+            <p class="step-note" dir="auto" id="existing-name"></p>
+            <p data-answer="solo" data-ms="Hadir seorang diri · 1 tempat" data-th="มาคนเดียว · 1 ที่นั่ง">Attending alone · 1 seat</p>
+            <p data-answer="plus-one" data-ms="Hadir bersama seorang tetamu · 2 tempat" data-th="มาพร้อมผู้ติดตาม · 2 ที่นั่ง">Attending with a guest · 2 seats</p>
+            <p data-answer="no" data-ms="Tidak dapat hadir" data-th="ไม่สามารถมาร่วมงานได้">Unable to attend</p>
+            <p class="step-note" data-ms="Adakah anda ingin mengubah jawapan anda?" data-th="ต้องการแก้ไขคำตอบไหมคะ">Would you like to change your reply?</p>
+            <button type="button" class="button" id="edit" data-ms="Ubah jawapan" data-th="แก้ไขคำตอบ">Edit my RSVP</button>
+            <button type="button" class="secondary" id="keep" data-ms="Kekalkan jawapan saya" data-th="ใช้คำตอบเดิม">Keep my reply</button>
+          </div>
+          <div id="plans" hidden>
+          <fieldset disabled>
             <legend data-ms="Adakah anda akan hadir bersama tetamu?" data-th="การเข้าร่วมงาน">How will you be joining us?</legend>
             <div class="choices">
               <label><input type="radio" name="attendance" value="solo" required><span data-ms="Ya! Saya akan datang seorang diri" data-th="ไปแน่นอน! ฉันจะมาคนเดียว">Yes! I’ll come on my own</span></label>
@@ -147,20 +161,33 @@
           </div>
           <label class="field">
             <span data-ms="Ucapan atau pesanan istimewa (pilihan)" data-th="คำอวยพรหรือข้อความพิเศษ (ไม่บังคับ)">Leave us a wish or a little note (optional)</span>
-            <textarea name="note" rows="3" maxlength="500"></textarea>
+            <textarea name="note" rows="3" maxlength="500" disabled></textarea>
           </label>
+          <div id="old-note" hidden>
+            <p class="step-note" data-ms="Biarkan kosong untuk mengekalkan ucapan anda atau tulis ucapan baharu." data-th="เว้นว่างไว้เพื่อเก็บข้อความเดิม หรือเขียนข้อความใหม่แทน">Leave this blank to keep your earlier message, or write a new one to replace it.</p>
+            <label><input type="checkbox" name="clearNote" value="yes" disabled> <span data-ms="Padam ucapan terdahulu" data-th="ลบข้อความเดิม">Remove my earlier message</span></label>
+          </div>
+          </div>
           <input type="text" name="website" tabindex="-1" autocomplete="off" hidden>
           <button class="button" type="submit">
-            <span data-ms="Hantar jawapan" data-th="ส่งคำตอบ">Send my reply</span>
-            <span hidden data-ms="Sedang menghantar…" data-th="กำลังส่ง…">Sending…</span>
+            <span data-stage="lookup" data-ms="Teruskan" data-th="ดำเนินการต่อ">Continue</span>
+            <span data-stage="submit" hidden data-ms="Hantar jawapan" data-th="ส่งคำตอบ">Send my reply</span>
+            <span data-stage="update" hidden data-ms="Simpan perubahan" data-th="บันทึกการเปลี่ยนแปลง">Save changes</span>
+            <span data-stage="busy" hidden data-ms="Sebentar ya…" data-th="กรุณารอสักครู่">One moment…</span>
           </button>
-          <p class="submit-error reply-error" role="alert" hidden data-ms="Maaf, jawapan belum berjaya dihantar. Sila semak sambungan anda dan cuba lagi." data-th="ขออภัย ยังส่งคำตอบไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง">We couldn’t confirm your reply just yet. Please try again.</p>
+          <button type="button" class="secondary" id="back" hidden data-ms="Kembali" data-th="ย้อนกลับ">Back</button>
+          <p class="reply-error" hidden role="alert" data-issue="lookup" data-ms="Maaf, kami belum dapat menyemak jawapan anda. Sila cuba lagi." data-th="ยังตรวจสอบคำตอบไม่ได้ กรุณาลองอีกครั้ง">We couldn’t check your RSVP just yet. Please try again.</p>
+          <p class="reply-error" hidden role="alert" data-issue="multiple" data-ms="Kami menemui beberapa rekod. Sila hubungi Lardawan untuk bantuan." data-th="พบข้อมูลซ้ำ กรุณาติดต่อลัดดาวัลย์เพื่อช่วยตรวจสอบ">We need a little help confirming your reply. Please contact Lardawan.</p>
+          <p class="reply-error" hidden role="alert" data-issue="changed" data-ms="Jawapan anda telah berubah. Sila muat semula halaman dan semak semula." data-th="คำตอบมีการเปลี่ยนแปลง กรุณาโหลดหน้าใหม่เพื่อตรวจสอบอีกครั้ง">Your RSVP has changed. Please refresh and check your latest reply.</p>
+          <p class="reply-error" hidden role="alert" data-issue="collision" data-ms="Nama dan nombor ini sudah digunakan. Sila semak butiran anda." data-th="มีคำตอบอื่นใช้ชื่อและเบอร์นี้แล้ว กรุณาตรวจสอบข้อมูล">Another RSVP uses these details. Please check the name and number.</p>
+          <p class="submit-error reply-error" role="alert" hidden data-ms="Jawapan anda mungkin sudah disimpan. Sila tekan butang hantar sekali lagi tanpa mengubah maklumat atau memuat semula halaman ini." data-th="ระบบอาจบันทึกคำตอบแล้ว กรุณากดส่งอีกครั้งโดยไม่แก้ไขข้อมูลหรือโหลดหน้าใหม่">Your reply may already be saved. Please tap Send again without changing your details or refreshing this page.</p>
         </form>
         <div class="reply-saved" id="reply-success" tabindex="-1" role="status" hidden>
           <p hidden data-choice="solo" data-ms="Terima kasih! Kami telah mencatat kehadiran anda. Jumpa pada 19 Mei nanti!" data-th="ขอบคุณที่ตอบรับค่ะ เราบันทึกไว้แล้ว 1 ที่นั่ง แล้วพบกันวันที่ 19 พฤษภาคมนะคะ">Thank you! We’ve saved your RSVP for one. See you on 19 May!</p>
           <p hidden data-choice="plus-one" data-ms="Terima kasih! Kami telah mencatat kehadiran anda berdua. Jumpa pada 19 Mei nanti!" data-th="ขอบคุณที่ตอบรับค่ะ เราบันทึกไว้แล้ว 2 ที่นั่ง แล้วพบกันวันที่ 19 พฤษภาคมนะคะ">Thank you! We’ve saved your RSVP for two. We can’t wait to celebrate with you both on 19 May!</p>
           <p hidden data-choice="no" data-ms="Terima kasih kerana memaklumkan kami. Semoga kita dapat berjumpa tidak lama lagi!" data-th="ขอบคุณที่แจ้งให้เราทราบค่ะ หวังว่าจะได้พบกันเร็ว ๆ นี้นะคะ">Thank you for letting us know. We’ll miss you and hope to see you soon!</p>
         </div>
+        <button class="secondary" id="review-again" type="button" hidden data-ms="Semak jawapan saya" data-th="ตรวจสอบคำตอบของฉัน">Review my RSVP</button>
         <p class="enquiry-note" data-ms="Kami sangat teruja untuk meraikannya bersama anda! Jika ada pertanyaan atau ingin mengetahui lebih lanjut, sila hubungi pengantin lelaki, Lardawan." data-th="เราตื่นเต้นและยินดีอย่างยิ่งที่จะได้ฉลองร่วมกับคุณ! หากมีคำถามหรือต้องการข้อมูลเพิ่มเติม ติดต่อคุณลัดดาวัลย์ เจ้าบ่าวได้เลย">We’re so excited to celebrate with you! If you have any questions or would like to know more, please feel free to contact Lardawan, the groom.</p>
       </div>
     </section>
@@ -170,7 +197,7 @@
     <div class="divider"><svg aria-hidden="true"><use href="#lotus"/></svg></div>
     <p class="signature"><span data-ms="Lardawan" data-th="ลัดดาวัลย์">Lardawan</span> <i>&amp;</i> <span data-ms="Zackris" data-th="แซคคริส">Zackris</span></p>
     <a href="#home"><svg aria-hidden="true"><use href="#up"/></svg> <span data-ms="Kembali ke atas" data-th="กลับด้านบน">Back to top</span></a>
-    <small class="credit" lang="en">© 2027 · Created by Zackris · <span id="version">v1.0.7</span></small>
+    <small class="credit" lang="en">© 2027 · Created by Zackris · <span id="version">v1.0.8</span></small>
   </footer>
   <dialog id="calendar-options" aria-labelledby="calendar-heading">
     <button type="button" class="close" aria-label="Close"><svg aria-hidden="true"><use href="#close"/></svg></button>

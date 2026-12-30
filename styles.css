@@ -215,6 +215,13 @@ address { font-style: normal; margin-block: 1rem 2rem }
 .choices input { accent-color: var(--gold); width: 17px; height: 17px; margin: 0; flex-shrink: 0 }
 .choices label:has(:checked) { background: #eee5d6; border-color: var(--gold); color: var(--ink) }
 #guest-reply .button { width: 100% }
+.reply .secondary { display: block; margin: .5rem auto 0; padding: .8rem; text-decoration: underline; text-underline-offset: .22em; color: var(--bronze) }
+#existing { text-align: center; overflow-wrap: anywhere }
+#existing h3 { font: 600 1.7rem/1.2 var(--serif); color: var(--bronze) }
+.step-note { margin: 0 auto 1rem; font-weight: 500 }
+#existing .step-note { margin-block: 1rem }
+#old-note { margin-bottom: 1.25rem }
+#existing, #plans { animation: soft-entry .4s ease-out both }
 #guest-reply .button:disabled { opacity: .75; cursor: progress }
 .reply-error { margin-top: 1rem; color: #942e26 }
 .reply-saved { color: var(--bronze); font-weight: 600 }

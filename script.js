@@ -64,7 +64,7 @@ document.querySelector(".tools").hidden = false;
 // The publisher fills this public web app URL after checking its health.
 const rsvpEndpoint = "https://script.google.com/macros/s/AKfycbyUkiPZP-SNhG4PNKwExeh2d0wYpVIcM6vOmpiYXCBUPALBvbbKcOuhjkZLWw-bHwmY/exec";
 const reply = document.querySelector("#guest-reply");
-const rsvpService = "lz-wedding-rsvp-v7";
+const rsvpService = "lz-wedding-rsvp-v8";
 function formatDeadline(node) {
   node.textContent = new Intl.DateTimeFormat({ en: "en-GB", ms: "ms-MY", th: "th-TH" }[root.lang],
     { dateStyle: "long", timeZone: "UTC" }).format(new Date(node.dateTime));
@@ -91,14 +91,32 @@ function validPhone(value) {
   return true;
 }
 
+async function sendReply(data) {
+  // Replay only a lost response, with the original ID and identical form fields.
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 30000);
+    try {
+      const response = await fetch(rsvpEndpoint, {
+        method: "POST", signal: controller.signal, body: data, credentials: "omit"
+      });
+      if (!response.ok) throw new Error("RSVP request failed");
+      return await response.json();
+    } catch (failure) {
+      if (attempt) throw failure;
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
+}
+
 if (rsvpEndpoint) {
   fetch(rsvpEndpoint, { credentials: "omit", cache: "no-store" })
     .then(response => response.json()).then(showSchedule).catch(() => {}); // Each submission also checks the deadline.
   const submit = reply.querySelector('button[type="submit"]');
-  const buttonText = submit.firstElementChild;
-  const busyText = submit.lastElementChild;
   const error = reply.querySelector(".submit-error");
   const saved = document.querySelector("#reply-success");
+  const again = document.querySelector("#review-again");
   reply.hidden = false;
   const phoneError = reply.querySelector(".phone-error");
   const phoneInput = reply.elements.phone;
@@ -136,66 +154,159 @@ if (rsvpEndpoint) {
     }
   });
   phoneInput.addEventListener("blur", () => { if (phoneInput.value) checkPhone(); });
+  const identity = reply.querySelector("#identity");
+  const plans = reply.querySelector("#plans");
+  const existing = reply.querySelector("#existing");
+  const back = reply.querySelector("#back");
+  const answers = reply.querySelector("fieldset");
+  const seatMessage = reply.querySelector("#seat-message");
+  const issues = reply.querySelectorAll("[data-issue]");
+  const guest = reply.elements.guest;
+  const note = reply.elements.note;
+  const clearNote = reply.elements.clearNote;
+  let stage = "lookup";
+  let previous;
   let replyId;
-  const seatMessage = document.querySelector("#seat-message");
-  function showSeats() {
-    const choice = reply.elements.attendance.value;
-    for (const item of seatMessage.children) item.hidden = item.dataset.choice !== choice;
+  let pending = false;
+
+  function clearErrors() {
+    error.hidden = phoneError.hidden = true;
+    for (const item of issues) item.hidden = true;
   }
-  reply.addEventListener("change", showSeats);
-  window.addEventListener("pageshow", showSeats);
-  showSeats();
-  reply.addEventListener("input", () => {
-    error.hidden = true;
-    if (document.activeElement === phoneInput) phoneError.hidden = true;
+
+  function render() {
+    const reviewing = stage === "review";
+    const editing = stage === "update";
+    const choosing = editing || stage === "submit";
+    const hasNote = editing && previous.hasNote;
+    identity.hidden = reviewing;
+    existing.hidden = !reviewing;
+    plans.hidden = !choosing;
+    answers.disabled = pending || !choosing;
+    note.disabled = pending || !choosing || (hasNote && clearNote.checked);
+    clearNote.disabled = pending || !hasNote || Boolean(note.value.trim());
+    reply.querySelector("#old-note").hidden = !hasNote;
+    reply.querySelector("#lookup-hint").hidden = stage !== "lookup";
+    guest.readOnly = phoneInput.readOnly = pending || stage === "submit";
+    country.disabled = pending || stage === "submit";
+    submit.hidden = reviewing;
+    submit.disabled = pending || reviewing;
+    back.hidden = stage === "lookup";
+    back.disabled = pending;
+    reply.setAttribute("aria-busy", String(pending));
+    for (const label of submit.children) label.hidden = label.dataset.stage !== (pending ? "busy" : stage);
+    for (const item of seatMessage.children) item.hidden = item.dataset.choice !== reply.elements.attendance.value;
+  }
+
+  function transition(next) {
+    stage = next;
     replyId = undefined;
+    clearErrors();
+    render();
+  }
+
+  function review() {
+    guest.value = previous.guest;
+    phoneInput.value = previous.phone;
+    country.value = ["60", "66"].find(code => previous.phone.startsWith("+" + code)) || "";
+    phoneHint();
+    reply.querySelector("#existing-name").textContent = previous.guest;
+    for (const item of existing.querySelectorAll("[data-answer]")) {
+      item.hidden = item.dataset.answer !== previous.attendance;
+    }
+    transition("review");
+    existing.querySelector("h3").focus();
+  }
+
+  function finish(choice) {
+    for (const item of saved.children) item.hidden = item.dataset.choice !== choice;
+    reply.reset();
+    previous = undefined;
+    reply.hidden = true;
+    saved.hidden = again.hidden = false;
+    saved.focus();
+  }
+
+  again.addEventListener("click", () => {
+    saved.hidden = again.hidden = true;
+    reply.hidden = false;
+    phoneHint();
+    transition("lookup");
+    guest.focus();
   });
+  reply.querySelector("#edit").addEventListener("click", () => {
+    reply.elements.attendance.value = previous.attendance;
+    note.value = "";
+    clearNote.checked = false;
+    transition("update");
+    guest.focus();
+  });
+  reply.querySelector("#keep").addEventListener("click", () => finish(previous.attendance));
+  back.addEventListener("click", () => {
+    if (stage === "update") return review();
+    previous = undefined;
+    note.value = "";
+    clearNote.checked = false;
+    for (const radio of reply.elements.attendance) radio.checked = false;
+    transition("lookup");
+    guest.focus();
+  });
+  reply.addEventListener("input", () => {
+    clearErrors();
+    replyId = undefined;
+    render();
+  });
+  reply.addEventListener("change", render);
+  render();
+
   reply.addEventListener("submit", async event => {
     event.preventDefault();
-    if (submit.disabled || !reply.reportValidity()) return;
+    if (pending || stage === "review" || reply.hidden || !reply.reportValidity()) return;
+    if (!checkPhone()) return phoneInput.focus();
     const data = new URLSearchParams(new FormData(reply));
-    if (!checkPhone()) {
-      phoneInput.focus();
-      return;
-    }
     data.set("phone", contactNumber());
-    replyId ??= Array.from(crypto.getRandomValues(new Uint8Array(16)),
-      byte => byte.toString(16).padStart(2, "0")).join("");
-    data.set("replyId", replyId);
-    data.set("action", "submit");
+    data.set("action", stage);
     data.set("language", root.lang);
-    const controls = Array.from(reply.elements).filter(control => !control.disabled);
-    controls.forEach(control => { control.disabled = true; });
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 30000);
-    buttonText.hidden = true;
-    busyText.hidden = false;
-    error.hidden = true;
+    if (stage !== "lookup") {
+      replyId ??= Array.from(crypto.getRandomValues(new Uint8Array(16)),
+        byte => byte.toString(16).padStart(2, "0")).join("");
+      data.set("replyId", replyId);
+    }
+    if (stage === "update") {
+      data.set("originalGuest", previous.guest);
+      data.set("originalPhone", previous.phone);
+      data.set("revision", previous.revision);
+    }
+    pending = true;
+    clearErrors();
+    render();
     try {
-      const response = await fetch(rsvpEndpoint, { method: "POST", signal: controller.signal, body: data, credentials: "omit" });
-      const receipt = await response.json();
-      if (!response.ok || receipt.service !== rsvpService || receipt.open === false) {
-        if (receipt.service === rsvpService && receipt.open === false) return showSchedule(receipt);
-        throw new Error();
+      const receipt = await sendReply(data);
+      if (receipt.service !== rsvpService) throw new Error("Unexpected RSVP version");
+      if (receipt.open === false) return showSchedule(receipt);
+      if (!receipt.ok) {
+        const issue = Array.from(issues).find(item => item.dataset.issue === receipt.issue);
+        if (issue) { issue.hidden = false; return; }
+        throw new Error("RSVP unconfirmed");
       }
-      if (!receipt.ok || receipt.received !== true) throw new Error();
-      for (const item of saved.children) item.hidden = item.dataset.choice !== data.get("attendance");
-      reply.reset();
-      reply.hidden = true;
-      saved.hidden = false;
-      saved.focus();
+      if (receipt.existing === true) {
+        previous = { ...receipt, guest: guest.value.trim(), phone: data.get("phone") };
+        review();
+      } else if (stage === "lookup" && receipt.existing === false) {
+        transition("submit");
+        answers.querySelector("legend").setAttribute("tabindex", "-1");
+        answers.querySelector("legend").focus();
+      } else if (stage !== "lookup" && receipt.received === true) {
+        finish(data.get("attendance"));
+      } else throw new Error("Missing receipt");
     } catch {
-      error.hidden = false;
+      if (stage === "lookup") reply.querySelector('[data-issue="lookup"]').hidden = false;
+      else error.hidden = false;
     } finally {
-      clearTimeout(timeout);
-      controls.forEach(control => { control.disabled = false; });
-      showSeats();
-      buttonText.hidden = false;
-      busyText.hidden = true;
+      pending = false;
+      render();
     }
   });
-} else {
-  reply.hidden = true;
 }
 const clock = document.querySelector(".clock");
 const digits = clock.querySelectorAll("strong");
