@@ -6,18 +6,15 @@ const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
 const labels = {
   en: {
     language: "Choose language", pause: "Pause animation", play: "Play animation",
-    close: "Close", nav: "Wedding invitation",
-    greeting: "Hello! I’m writing about Lardawan and Zackris’s wedding on 19 May 2027."
+    close: "Close", nav: "Wedding invitation"
   },
   ms: {
     language: "Pilih bahasa", pause: "Jeda animasi", play: "Mainkan animasi",
-    close: "Tutup", nav: "Jemputan perkahwinan",
-    greeting: "Salam sejahtera! Saya ingin memberikan maklum balas untuk majlis perkahwinan Lardawan dan Zackris pada 19 Mei 2027."
+    close: "Tutup", nav: "Jemputan perkahwinan"
   },
   th: {
     language: "เลือกภาษา", pause: "หยุดภาพเคลื่อนไหว", play: "เล่นภาพเคลื่อนไหว",
-    close: "ปิด", nav: "บัตรเชิญงานแต่งงาน",
-    greeting: "สวัสดี ขอแจ้งเรื่องงานแต่งงานของลัดดาวัลย์และแซคคริส วันที่ 19 พฤษภาคม 2027"
+    close: "ปิด", nav: "บัตรเชิญงานแต่งงาน"
   }
 };
 
@@ -40,16 +37,6 @@ function setLanguage(language) {
   document.querySelector("nav").setAttribute("aria-label", copy.nav);
   document.querySelector(".close").setAttribute("aria-label", copy.close);
   document.title = document.querySelector("h1").textContent + " · " + document.querySelector(".cover-date span:nth-of-type(2)").textContent;
-  for (const contact of document.querySelectorAll(".contact")) {
-    const name = contact.querySelector("h3").textContent;
-    const chat = contact.querySelector(".whatsapp");
-    const link = new URL(chat.href);
-    link.searchParams.set("text", copy.greeting);
-    chat.href = link.href;
-    for (const action of contact.querySelectorAll(".actions a")) {
-      action.setAttribute("aria-label", action.textContent.trim() + " · " + name);
-    }
-  }
   updateMotionLabel();
   const deadline = document.querySelector("#reply-date time");
   if (deadline.dateTime) formatDeadline(deadline);
@@ -77,12 +64,11 @@ document.querySelector(".tools").hidden = false;
 // The publisher fills this public web app URL after checking its health.
 const rsvpEndpoint = "https://script.google.com/macros/s/AKfycbyUkiPZP-SNhG4PNKwExeh2d0wYpVIcM6vOmpiYXCBUPALBvbbKcOuhjkZLWw-bHwmY/exec";
 const reply = document.querySelector("#guest-reply");
-const rsvpService = "lz-wedding-rsvp-v5";
+const rsvpService = "lz-wedding-rsvp-v6";
 function formatDeadline(node) {
   node.textContent = new Intl.DateTimeFormat({ en: "en-GB", ms: "ms-MY", th: "th-TH" }[root.lang],
     { dateStyle: "long", timeZone: "UTC" }).format(new Date(node.dateTime));
 }
-
 function showSchedule(info) {
   if (info.service !== rsvpService || typeof info.open !== "boolean") return;
   const date = document.querySelector("#reply-date time");
@@ -90,173 +76,85 @@ function showSchedule(info) {
     date.dateTime = info.deadline;
     formatDeadline(date);
     date.parentElement.hidden = false;
-  } else if (!info.open) {
-    date.parentElement.hidden = reply.hidden = true;
-    for (const id of ["reply-kicker", "reply-question", "reply-success", "review-again", "contact-help", "contact-alternative"]) {
-      document.getElementById(id).hidden = true;
-    }
+  } else {
+    date.parentElement.hidden = true;
+    reply.hidden = true;
+    document.querySelector("#reply-kicker").hidden = true;
+    document.querySelector("#reply-question").hidden = true;
     document.querySelector("#reply-closed").hidden = false;
   }
 }
-// Keep the invitation out of the URL sent to GitHub. Preserve it across section jumps.
-let invite = new URLSearchParams(location.hash.slice(1)).get("invite");
-try {
-  if (invite !== null) sessionStorage.setItem("lz-invite", invite);
-  else if (location.hash) invite = sessionStorage.getItem("lz-invite");
-  else sessionStorage.removeItem("lz-invite");
-} catch { /* The current page still works without storage. */ }
-window.addEventListener("hashchange", () => {
-  const next = new URLSearchParams(location.hash.slice(1)).get("invite");
-  if (next !== null && next !== invite) location.reload();
-});
-
-const personal = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(invite);
-function welcomeGuest(name) {
-  const welcome = document.querySelector(".welcome");
-  welcome.querySelector("bdi").textContent = name;
-  document.querySelector(".cover-copy .emblem").hidden = true;
-  welcome.hidden = false;
-}
 if (rsvpEndpoint) {
-  const options = { credentials: "omit", cache: "no-store" };
-  if (personal) {
-    options.method = "POST";
-    options.body = new URLSearchParams({ action: "welcome", invite });
-  }
-  fetch(rsvpEndpoint, options).then(response => response.json()).then(info => {
-    if (info.service !== rsvpService || !info.ok) return;
-    if (personal && info.name) welcomeGuest(info.name);
-    showSchedule(info);
-  }).catch(() => {}); // Allow verification to retry if the welcome request failed.
-}
-
-if (rsvpEndpoint && personal) {
+  fetch(rsvpEndpoint, { credentials: "omit", cache: "no-store" })
+    .then(response => response.json()).then(showSchedule).catch(() => {}); // Each submission also checks the deadline.
   const submit = reply.querySelector('button[type="submit"]');
-  const [check, send, update, busy] = submit.children;
+  const buttonText = submit.firstElementChild;
+  const busyText = submit.lastElementChild;
   const error = reply.querySelector(".submit-error");
-  const invalid = reply.querySelector(".verify-error");
   const saved = document.querySelector("#reply-success");
-  const again = document.querySelector("#review-again");
-  const review = reply.querySelector("#review-reply");
-  const cancel = reply.querySelector("#cancel-edit");
-  const verified = reply.querySelector("#verified");
-  const digits = reply.elements.namedItem("digits");
-  const plus = reply.querySelector('[value="plus-one"]');
-  let previous;
-  let phase = "verify";
-
-  function render(busyNow = false) {
-    const editing = phase === "submit" || phase === "update";
-    review.hidden = phase !== "review";
-    verified.hidden = !editing;
-    reply.querySelector("#verification").hidden = phase !== "verify";
-    submit.hidden = !review.hidden;
-    submit.disabled = busyNow || !review.hidden;
-    cancel.hidden = phase !== "update";
-    cancel.disabled = busyNow;
-    check.hidden = busyNow || phase !== "verify";
-    send.hidden = busyNow || phase !== "submit";
-    update.hidden = busyNow || phase !== "update";
-    busy.hidden = !busyNow;
-    digits.readOnly = busyNow || phase !== "verify";
-    reply.elements.guest.disabled = reply.elements.note.disabled =
-      reply.querySelector("fieldset").disabled = busyNow || !editing;
-    reply.setAttribute("aria-busy", String(busyNow));
+  reply.hidden = false;
+  const phoneError = reply.querySelector(".phone-error");
+  let replyId;
+  const seatMessage = document.querySelector("#seat-message");
+  function showSeats() {
+    const choice = reply.elements.attendance.value;
+    for (const item of seatMessage.children) item.hidden = item.dataset.choice !== choice;
   }
-
-  function showReview(changed = false) {
-    phase = "review";
-    error.hidden = true;
-    review.querySelector(".reply-error").hidden = !changed;
-    review.querySelector(".review-name").textContent = previous.guest;
-    review.querySelector(".review-note").textContent = previous.note || "—";
-    for (const choice of review.querySelectorAll("[data-choice]")) {
-      choice.hidden = choice.dataset.choice !== previous.attendance;
-    }
-    render();
-    review.querySelector(".guest-name").focus();
-  }
-
-  function finish() {
-    reply.reset();
-    previous = undefined;
-    phase = "verify";
-    review.querySelector(".review-name").textContent = "";
-    review.querySelector(".review-note").textContent = "";
-    reply.hidden = true;
-    saved.hidden = again.hidden = false;
-    saved.focus();
-  }
-  review.querySelector("#keep-reply").addEventListener("click", finish);
-  review.querySelector("#edit-reply").addEventListener("click", () => {
-    phase = "update";
-    reply.elements.guest.value = previous.guest;
-    reply.elements.note.value = previous.note;
-    for (const radio of reply.querySelectorAll('[name="attendance"]')) {
-      radio.checked = !radio.disabled && radio.value === previous.attendance;
-    }
-    render();
-    reply.elements.guest.focus();
+  reply.addEventListener("change", showSeats);
+  window.addEventListener("pageshow", showSeats);
+  showSeats();
+  reply.addEventListener("input", () => {
+    error.hidden = phoneError.hidden = true;
+    replyId = undefined;
   });
-  cancel.addEventListener("click", () => showReview());
-  again.addEventListener("click", () => {
-    saved.hidden = again.hidden = true;
-    reply.hidden = false;
-    render();
-    digits.focus();
-  });
-
-  reply.addEventListener("input", () => { error.hidden = invalid.hidden = true; });
   reply.addEventListener("submit", async event => {
     event.preventDefault();
-    if (submit.disabled || reply.hidden || !reply.reportValidity()) return;
+    if (submit.disabled || !reply.reportValidity()) return;
     const data = new URLSearchParams(new FormData(reply));
-    data.set("invite", invite);
-    data.set("action", phase);
-    if (phase === "update") data.set("previous", JSON.stringify(previous));
+    const phone = data.get("phone").trim();
+    if (!/^\+?[()0-9 .-]{6,29}$/.test(phone) || !/^\d{7,15}$/.test(phone.replace(/\D/g, ""))) {
+      phoneError.hidden = false;
+      reply.elements.phone.focus();
+      return;
+    }
+    replyId ??= Array.from(crypto.getRandomValues(new Uint8Array(16)),
+      byte => byte.toString(16).padStart(2, "0")).join("");
+    data.set("replyId", replyId);
+    data.set("action", "submit");
     data.set("language", root.lang);
+    const controls = Array.from(reply.elements).filter(control => !control.disabled);
+    controls.forEach(control => { control.disabled = true; });
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 30000);
-    error.hidden = invalid.hidden = true;
-    render(true);
+    buttonText.hidden = true;
+    busyText.hidden = false;
+    error.hidden = true;
     try {
-      const response = await fetch(rsvpEndpoint, {
-        method: "POST", body: data, signal: controller.signal, credentials: "omit"
-      });
+      const response = await fetch(rsvpEndpoint, { method: "POST", signal: controller.signal, body: data, credentials: "omit" });
       const receipt = await response.json();
-      if (!response.ok || receipt.service !== rsvpService) throw new Error();
-      if (receipt.open === false) {
-        showSchedule(receipt);
-      } else if (receipt.ok !== true) {
-        (phase === "verify" ? invalid : error).hidden = false;
-      } else if (receipt.received === true) {
-        finish();
-      } else if (receipt.name && [1, 2].includes(receipt.seats)) {
-        welcomeGuest(receipt.name);
-        reply.querySelector("#verification").hidden = true;
-        verified.querySelector("bdi").textContent = receipt.name;
-        plus.disabled = plus.parentElement.hidden = receipt.seats === 1;
-        if (receipt.previous) {
-          previous = receipt.previous;
-          showReview(receipt.changed);
-        } else if (phase === "verify") {
-          phase = "submit";
-          render();
-          verified.querySelector(".guest-name").focus();
-        } else throw new Error();
-      } else throw new Error();
+      if (!response.ok || receipt.service !== rsvpService || receipt.open === false) {
+        if (receipt.service === rsvpService && receipt.open === false) return showSchedule(receipt);
+        throw new Error();
+      }
+      if (!receipt.ok || receipt.received !== true) throw new Error();
+      for (const item of saved.children) item.hidden = item.dataset.choice !== data.get("attendance");
+      reply.reset();
+      reply.hidden = true;
+      saved.hidden = false;
+      saved.focus();
     } catch {
       error.hidden = false;
     } finally {
       clearTimeout(timeout);
-      render();
+      controls.forEach(control => { control.disabled = false; });
+      showSeats();
+      buttonText.hidden = false;
+      busyText.hidden = true;
     }
   });
-  document.querySelector("#contact-help").hidden = true;
-  document.querySelector("#contact-alternative").hidden = false;
-  reply.hidden = false;
+} else {
+  reply.hidden = true;
 }
-
 const clock = document.querySelector(".clock");
 const digits = clock.querySelectorAll("strong");
 const reception = Date.parse(document.querySelector(".cover-date").dateTime);

@@ -26,8 +26,6 @@
     <symbol id="mail" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="m3 6 9 7 9-7M3 18l6-7m12 7-6-7"/></symbol>
     <symbol id="calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-9 3v5m-2.5-2.5h5"/></symbol>
     <symbol id="pin" viewBox="0 0 24 24"><path d="M20 10q0 5-8 12-8-7-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
-    <symbol id="call" viewBox="0 0 24 24"><path d="M4 3h4l2 5-3 2q2 5 7 7l2-3 5 2v4q0 2-4 1A20 20 0 0 1 3 7Q2 3 4 3Z"/></symbol>
-    <symbol id="chat" viewBox="0 0 24 24"><path d="M4 17a9.6 9.6 0 1 1 3 3l-5 2z"/><use href="#call" transform="translate(5.7 5.3) scale(.55)" stroke-width="2.4"/></symbol>
     <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
     <symbol id="up" viewBox="0 0 24 24"><path d="M12 21V3m-7 7 7-7 7 7"/></symbol>
   </svg>
@@ -49,7 +47,6 @@
       </div>
       <div class="cover-copy">
         <div class="emblem"><svg aria-hidden="true"><use href="#rings"/></svg></div>
-        <p class="welcome" hidden aria-live="polite"><span data-ms="Selamat datang," data-th="ยินดีต้อนรับคุณ">Welcome,</span> <bdi></bdi></p>
         <p class="kicker ruled"><span data-ms="Majlis perkahwinan" data-th="งานมงคลสมรส">The wedding of</span></p>
         <h1 id="names"><span data-ms="Lardawan" data-th="ลัดดาวัลย์">Lardawan</span> <i>&amp;</i> <span data-ms="Zackris" data-th="แซคคริส">Zackris</span></h1>
         <time class="cover-date" datetime="2027-05-19T19:00:00+08:00">
@@ -108,86 +105,52 @@
         <p id="reply-date" hidden><span data-ms="Untuk membantu kami membuat persiapan, kami amat menghargai jawapan anda sebelum atau pada" data-th="เพื่อให้เราเตรียมงานได้อย่างพร้อมเพรียง รบกวนแจ้งการเข้าร่วมงานภายในวันที่">To help us plan, we’d love to hear from you by</span> <time></time> <span data-ms="(waktu Malaysia)" data-th="(เวลามาเลเซีย)">(Malaysia time)</span></p>
         <div id="reply-closed" role="status" hidden>
           <h2 data-ms="Terima kasih" data-th="ขอบคุณจากใจ">Thank you</h2>
-          <p class="reply-saved" data-ms="Jika anda sudah memberi jawapan, kami telah menerimanya. Jika anda ingin memberi jawapan atau mengubah rancangan, sila hubungi keluarga kami melalui telefon atau WhatsApp di bawah. Kami sedia membantu." data-th="หากคุณตอบรับแล้ว เราได้รับคำตอบของคุณเรียบร้อยแล้ว หากต้องการแจ้งหรือเปลี่ยนแปลงการเข้าร่วมงาน สามารถโทรหรือส่งข้อความทาง WhatsApp ถึงครอบครัวของเราตามช่องทางด้านล่างได้เลย เรายินดีช่วยเสมอ">If you’ve already replied, you’re all set. If you’d still like to RSVP or your plans have changed, please call or WhatsApp our family below. We’d love to hear from you.</p>
+          <p class="reply-saved" data-ms="Kami sedang membuat persiapan akhir untuk hari istimewa kami. Terima kasih kepada semua yang telah memberi jawapan." data-th="เรากำลังเตรียมงานในขั้นตอนสุดท้ายสำหรับวันพิเศษของเรา ขอบคุณทุกท่านที่แจ้งการเข้าร่วมงานแล้ว">We’re putting the finishing touches on our special day. Thank you to everyone who’s replied.</p>
+        </div>
+        <div class="event-reminder">
+          <p><strong data-ms="Tarikh &amp; masa" data-th="วันและเวลา">Date &amp; time</strong><br><time datetime="2027-05-19T19:00:00+08:00" data-ms="Rabu, 19 Mei 2027 · 7.00 malam (waktu Malaysia)" data-th="วันพุธที่ 19 พฤษภาคม 2027 · 19:00 น. (เวลามาเลเซีย)">Wednesday, 19 May 2027 · 7:00 PM (Malaysia time)</time></p>
+          <p><strong data-ms="Lokasi" data-th="สถานที่">Location</strong><br>Dewan Tok Pawang, Kampung Tasek, Pengkalan Hulu, Perak</p>
         </div>
         <form id="guest-reply" method="post" hidden>
-          <div id="verification">
           <label class="field">
-            <span data-ms="Empat digit terakhir nombor WhatsApp anda" data-th="เลข 4 ตัวท้ายของเบอร์โทรศัพท์ที่ใช้กับ WhatsApp">Last four digits of your WhatsApp number</span>
-            <input name="digits" type="password" inputmode="numeric" autocomplete="off" maxlength="4" pattern="[0-9]{4}" required>
+            <span data-ms="Nama penuh (untuk urusan tempat duduk)" data-th="ชื่อและนามสกุล (สำหรับจัดเตรียมที่นั่ง)">Your full name for the seating plan</span>
+            <input name="guest" autocomplete="name" maxlength="100" required pattern=".*\S.*">
           </label>
-          </div>
-          <div id="review-reply" hidden>
-            <p class="guest-name" tabindex="-1" data-ms="Anda sudah memberi jawapan" data-th="คุณตอบรับแล้ว">You’ve already replied</p>
-            <p class="reply-error" hidden data-ms="Jawapan anda telah berubah. Sila semak maklumat terkini." data-th="คำตอบมีการเปลี่ยนแปลง โปรดตรวจสอบข้อมูลล่าสุด">Your reply changed since you opened it. Please review the latest details.</p>
-            <dl>
-              <dt data-ms="Nama penuh" data-th="ชื่อและนามสกุล">Full name</dt>
-              <dd class="review-name" dir="auto"></dd>
-              <dt data-ms="Kehadiran" data-th="การเข้าร่วมงาน">Attendance</dt>
-              <dd>
-                <span hidden data-choice="solo" data-ms="Hadir seorang diri" data-th="มาคนเดียว">Attending alone</span>
-                <span hidden data-choice="plus-one" data-ms="Hadir bersama seorang tetamu" data-th="มาพร้อมผู้ติดตาม 1 ท่าน">Attending with one guest</span>
-                <span hidden data-choice="no" data-ms="Tidak hadir" data-th="ไม่เข้าร่วมงาน">Not attending</span>
-              </dd>
-              <dt data-ms="Catatan atau ucapan" data-th="หมายเหตุหรือคำอวยพร">Remarks or wishes</dt>
-              <dd class="review-note" dir="auto"></dd>
-            </dl>
-            <p data-ms="Ingin mengubah jawapan anda?" data-th="ต้องการแก้ไขคำตอบไหม">Would you like to change your RSVP?</p>
-            <button type="button" class="button" id="edit-reply" data-ms="Ubah jawapan" data-th="แก้ไขคำตอบ">Edit RSVP</button>
-            <button type="button" class="reply-secondary" id="keep-reply" data-ms="Kekalkan jawapan" data-th="ใช้คำตอบเดิม">Keep my RSVP</button>
-          </div>
-          <div id="verified" hidden>
-          <p class="guest-name" tabindex="-1"><span data-ms="Khas untuk" data-th="เรียน">Dear</span> <bdi></bdi></p>
           <label class="field">
-            <span data-ms="Nama penuh anda" data-th="ชื่อและนามสกุลของคุณ">Your full name</span>
-            <input name="guest" autocomplete="name" maxlength="100" required pattern=".*\S.*" disabled>
+            <span data-ms="Nombor telefon untuk dihubungi" data-th="หมายเลขโทรศัพท์สำหรับติดต่อกลับ">A phone number where we can reach you</span>
+            <input name="phone" type="tel" autocomplete="tel" maxlength="30" required>
           </label>
-          <fieldset disabled>
-            <legend data-ms="Kehadiran" data-th="การเข้าร่วมงาน">Attendance</legend>
+          <fieldset>
+            <legend data-ms="Adakah anda akan hadir bersama tetamu?" data-th="การเข้าร่วมงาน">How will you be joining us?</legend>
             <div class="choices">
-              <label><input type="radio" name="attendance" value="solo" required><span data-ms="Saya akan hadir seorang diri" data-th="มาร่วมงานคนเดียว">I’ll attend on my own</span></label>
-              <label><input type="radio" name="attendance" value="plus-one"><span data-ms="Saya akan hadir bersama seorang tetamu" data-th="มาร่วมงานพร้อมผู้ติดตาม 1 ท่าน">I’ll bring one guest</span></label>
-              <label><input type="radio" name="attendance" value="no"><span data-ms="Maaf, saya tidak dapat hadir" data-th="ไม่สามารถไปร่วมงานได้">I can’t attend</span></label>
+              <label><input type="radio" name="attendance" value="solo" required><span data-ms="Ya! Saya akan datang seorang diri" data-th="ไปแน่นอน! ฉันจะมาคนเดียว">Yes! I’ll come on my own</span></label>
+              <label><input type="radio" name="attendance" value="plus-one"><span data-ms="Ya! Saya akan datang bersama seorang tetamu" data-th="ไปแน่นอน! ฉันจะพาผู้ติดตามมาด้วย 1 ท่าน">Yes! I’ll bring one guest</span></label>
+              <label><input type="radio" name="attendance" value="no"><span data-ms="Maaf, saya tidak dapat hadir" data-th="ขออภัย ฉันไม่สามารถไปร่วมงานได้">I’m sorry, I can’t make it</span></label>
             </div>
           </fieldset>
-          <label class="field">
-            <span data-ms="Catatan atau ucapan untuk pengantin (pilihan)" data-th="หมายเหตุหรือคำอวยพร (ไม่บังคับ)">Remarks or wishes (optional)</span>
-            <textarea disabled name="note" rows="3" maxlength="500"></textarea>
-          </label>
+          <div id="seat-message" aria-live="polite">
+            <p hidden data-choice="solo" data-ms="Satu tempat untuk anda. Kami tak sabar hendak berjumpa!" data-th="หนึ่งที่นั่งสำหรับคุณ แล้วพบกันนะคะ">One seat for you. We can’t wait to see you!</p>
+            <p hidden data-choice="plus-one" data-ms="Dua tempat untuk anda berdua. Seronoknya dapat meraikan hari ini bersama!" data-th="สองที่นั่งสำหรับคุณทั้งคู่ ดีใจที่จะได้ฉลองด้วยกันนะคะ">Two seats for you and your guest. We’re thrilled you can both join us!</p>
+            <p hidden data-choice="no" data-ms="Kami pasti merindui anda. Jika sudi, tinggalkan ucapan untuk kami di bawah." data-th="เราคงคิดถึงคุณมาก หากสะดวก ฝากคำอวยพรไว้ให้เราได้นะคะ">We’ll miss you! If you’d like, leave us a little note below.</p>
           </div>
+          <label class="field">
+            <span data-ms="Ucapan atau pesanan istimewa (pilihan)" data-th="คำอวยพรหรือข้อความพิเศษ (ไม่บังคับ)">Leave us a wish or a little note (optional)</span>
+            <textarea name="note" rows="3" maxlength="500"></textarea>
+          </label>
           <input type="text" name="website" tabindex="-1" autocomplete="off" hidden>
           <button class="button" type="submit">
-            <span data-ms="Semak jemputan" data-th="ตรวจสอบคำเชิญ">Check invitation</span>
-            <span hidden data-ms="Hantar jawapan" data-th="ส่งคำตอบ">Send RSVP</span>
-            <span hidden data-ms="Simpan perubahan" data-th="บันทึกการเปลี่ยนแปลง">Save changes</span>
+            <span data-ms="Hantar jawapan" data-th="ส่งคำตอบ">Send my reply</span>
             <span hidden data-ms="Sedang menghantar…" data-th="กำลังส่ง…">Sending…</span>
           </button>
-          <button type="button" class="reply-secondary" id="cancel-edit" hidden data-ms="Batal" data-th="ยกเลิก">Cancel</button>
-          <p class="verify-error reply-error" role="alert" hidden data-ms="Semak pautan dan empat digit anda. Selepas lima percubaan gagal, tunggu 15 minit atau hubungi keluarga kami." data-th="โปรดตรวจสอบลิงก์และเลข 4 ตัวท้าย หากผิด 5 ครั้ง โปรดรอ 15 นาทีหรือติดต่อครอบครัวเรา">Please check your link and four digits. After five failed attempts, wait 15 minutes or contact our family.</p>
-          <p class="submit-error reply-error" role="alert" hidden data-ms="Kami belum dapat mengesahkan jawapan anda. Cuba lagi atau hubungi keluarga kami." data-th="ยังยืนยันการบันทึกไม่ได้ กรุณาลองอีกครั้งหรือติดต่อครอบครัวของเรา">We couldn’t confirm your reply. Please retry or contact our family below.</p>
+          <p class="phone-error reply-error" role="alert" hidden data-ms="Sila masukkan nombor telefon dengan 7 hingga 15 digit." data-th="กรุณากรอกหมายเลขโทรศัพท์ 7 ถึง 15 หลัก">Please enter a phone number with 7 to 15 digits.</p>
+          <p class="submit-error reply-error" role="alert" hidden data-ms="Maaf, jawapan belum berjaya dihantar. Sila semak sambungan anda dan cuba lagi." data-th="ขออภัย ยังส่งคำตอบไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง">We couldn’t confirm your reply just yet. Please try again.</p>
         </form>
-        <p class="reply-saved" id="reply-success" tabindex="-1" role="status" hidden data-ms="Terima kasih. Jawapan anda telah direkodkan." data-th="ขอบคุณ เราบันทึกคำตอบของท่านแล้ว">Thank you. We’ve saved your reply.</p>
-        <button type="button" class="reply-secondary" id="review-again" hidden data-ms="Semak jawapan" data-th="ตรวจสอบคำตอบ">Review RSVP</button>
-        <p class="message" id="contact-help" data-ms="Untuk memberi maklum balas, buka pautan jemputan peribadi dalam WhatsApp atau hubungi keluarga kami." data-th="กรุณาเปิดลิงก์คำเชิญส่วนตัวใน WhatsApp เพื่อตอบรับ หรือติดต่อครอบครัวของเรา">To RSVP, open your personal invitation link in WhatsApp or contact our family below.</p>
-        <p class="message" id="contact-alternative" hidden data-ms="Jika ada pertanyaan atau perubahan, hubungi keluarga kami." data-th="หากมีข้อสงสัยหรือต้องการเปลี่ยนแปลงคำตอบ กรุณาติดต่อครอบครัวของเรา">For questions or changes, call or WhatsApp our family.</p>
-        <div class="contacts">
-        <div class="contact">
-          <h3>Boon Mee</h3>
-          <a class="number" href="tel:+60194794113">+60 19-479 4113</a>
-          <div class="actions">
-            <a class="button outline" href="tel:+60194794113"><svg aria-hidden="true"><use href="#call"/></svg> <span data-ms="Telefon" data-th="โทร">Call</span></a>
-            <a class="button whatsapp" href="https://wa.me/60194794113" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#chat"/></svg> WhatsApp</a>
-          </div>
+        <div class="reply-saved" id="reply-success" tabindex="-1" role="status" hidden>
+          <p hidden data-choice="solo" data-ms="Terima kasih! Kami telah mencatat kehadiran anda. Jumpa pada 19 Mei nanti!" data-th="ขอบคุณที่ตอบรับค่ะ เราบันทึกไว้แล้ว 1 ที่นั่ง แล้วพบกันวันที่ 19 พฤษภาคมนะคะ">Thank you! We’ve saved your RSVP for one. See you on 19 May!</p>
+          <p hidden data-choice="plus-one" data-ms="Terima kasih! Kami telah mencatat kehadiran anda berdua. Jumpa pada 19 Mei nanti!" data-th="ขอบคุณที่ตอบรับค่ะ เราบันทึกไว้แล้ว 2 ที่นั่ง แล้วพบกันวันที่ 19 พฤษภาคมนะคะ">Thank you! We’ve saved your RSVP for two. We can’t wait to celebrate with you both on 19 May!</p>
+          <p hidden data-choice="no" data-ms="Terima kasih kerana memaklumkan kami. Semoga kita dapat berjumpa tidak lama lagi!" data-th="ขอบคุณที่แจ้งให้เราทราบค่ะ หวังว่าจะได้พบกันเร็ว ๆ นี้นะคะ">Thank you for letting us know. We’ll miss you and hope to see you soon!</p>
         </div>
-        <div class="contact">
-          <h3>Phaneka</h3>
-          <a class="number" href="tel:+60194791586">+60 19-479 1586</a>
-          <div class="actions">
-            <a class="button outline" href="tel:+60194791586"><svg aria-hidden="true"><use href="#call"/></svg> <span data-ms="Telefon" data-th="โทร">Call</span></a>
-            <a class="button whatsapp" href="https://wa.me/60194791586" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#chat"/></svg> WhatsApp</a>
-          </div>
-        </div>
-        </div>
+        <p class="enquiry-note" data-ms="Kami sangat teruja untuk meraikannya bersama anda! Jika ada pertanyaan atau ingin mengetahui lebih lanjut, sila hubungi pengantin lelaki, Lardawan." data-th="เราตื่นเต้นและยินดีอย่างยิ่งที่จะได้ฉลองร่วมกับคุณ! หากมีคำถามหรือต้องการข้อมูลเพิ่มเติม ติดต่อคุณลัดดาวัลย์ เจ้าบ่าวได้เลย">We’re so excited to celebrate with you! If you have any questions or would like to know more, please feel free to contact Lardawan, the groom.</p>
       </div>
     </section>
   </main>
@@ -196,7 +159,7 @@
     <div class="divider"><svg aria-hidden="true"><use href="#lotus"/></svg></div>
     <p class="signature"><span data-ms="Lardawan" data-th="ลัดดาวัลย์">Lardawan</span> <i>&amp;</i> <span data-ms="Zackris" data-th="แซคคริส">Zackris</span></p>
     <a href="#home"><svg aria-hidden="true"><use href="#up"/></svg> <span data-ms="Kembali ke atas" data-th="กลับด้านบน">Back to top</span></a>
-    <small class="credit" lang="en">© 2027 · Created by Zackris · <span id="version">v1.0.5</span></small>
+    <small class="credit" lang="en">© 2027 · Created by Zackris · <span id="version">v1.0.6</span></small>
   </footer>
   <dialog id="calendar-options" aria-labelledby="calendar-heading">
     <button type="button" class="close" aria-label="Close"><svg aria-hidden="true"><use href="#close"/></svg></button>

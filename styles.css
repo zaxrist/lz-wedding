@@ -2,9 +2,9 @@
   color-scheme: light;
   --paper: #fff9f0;
   --ink: #522e23;
-  --gold: #ac7638;
-  --leaf: #394f3f;
-  --rule: #ba905b80;
+  --gold: #b28a4e;
+  --bronze: #796346;
+  --rule: #b99a6c70;
   --script: "Great Vibes", "Edwardian Script ITC", "Snell Roundhand", "Monotype Corsiva", "URW Chancery L", cursive;
   --serif: "Cormorant Garamond", "Palatino Linotype", Georgia, serif;
   --body: var(--serif);
@@ -69,7 +69,7 @@ svg { width: 1.2em; height: 1.2em; flex-shrink: 0; fill: none; stroke: currentCo
 .language button { padding: 0 12px; min-width: 44px; height: 100%; border-radius: inherit; white-space: nowrap }
 .language button[lang="th"] { font: 500 15px "Sarabun", sans-serif }
 .language button:hover { background: #eee6d8 }
-.language button[aria-pressed="true"] { background: var(--leaf); color: white; box-shadow: inset 0 0 0 3px var(--paper) }
+.language button[aria-pressed="true"] { background: var(--bronze); color: white; box-shadow: inset 0 0 0 3px var(--paper) }
 .play, .still .pause { display: none }
 .still .play { display: block }
 .cover-copy {
@@ -77,13 +77,6 @@ svg { width: 1.2em; height: 1.2em; flex-shrink: 0; fill: none; stroke: currentCo
   align-items: center; justify-content: center; padding-top: calc(1.8 * var(--scale));
 }
 .cover-copy > * { animation: arrive 1s cubic-bezier(.2,.65,.25,1) backwards }
-.welcome {
-  max-width: min(84vw, 42rem); margin: 0 0 10px; color: var(--leaf);
-  font: 600 clamp(1.12rem, 4.8vw, 1.85rem)/1.18 var(--serif);
-  text-wrap: balance; overflow-wrap: anywhere;
-}
-.welcome bdi { font-style: italic }
-.welcome:lang(th) bdi { font-style: normal }
 .emblem { color: var(--gold); position: relative; margin-bottom: calc(1.4 * var(--scale)) }
 .emblem svg { display: block; height: calc(6.4 * var(--scale)); width: auto; aspect-ratio: 80/56 }
 .emblem::after { content: ""; position: absolute; top: 0; right: 20%; width: 5px; height: 5px; border-radius: 50%; background: #fff7ce; box-shadow: 0 0 8px 3px #ffd37c; animation: glint 4s ease infinite }
@@ -114,7 +107,7 @@ h1 i, .signature i, .monogram i { font: italic 500 .65em/1 "Cormorant Garamond",
 .cover-copy time { animation-delay: .48s }
 .button {
   min-height: 50px; display: inline-flex; align-items: center; justify-content: center; gap: .65em;
-  border: 1px solid var(--leaf); padding: .76em 1.6em; border-radius: 40px; background: var(--leaf); color: #fffcf4;
+  border: 1px solid var(--gold); padding: .76em 1.6em; border-radius: 40px; background: var(--bronze); color: #fffcf4;
   font: 700 1.04rem/1.25 var(--serif); letter-spacing: .025em;
   transition: transform .3s, box-shadow .3s, background .3s;
 }
@@ -125,10 +118,10 @@ h1 i, .signature i, .monogram i { font: italic 500 .65em/1 "Cormorant Garamond",
 .open::after { content: ""; position: absolute; inset: 4px; border-radius: inherit; border: 1px solid #e8c89488 }
 .open svg { color: #f9dcac }
 .cover-copy .open { animation-delay: .63s }
-.outline { color: var(--leaf); background: transparent; border-color: #394f3f90 }
-.light { background: var(--paper); color: var(--leaf); border-color: var(--paper) }
+.outline { color: var(--bronze); background: transparent; border-color: #79634690 }
+.light { background: var(--paper); color: var(--bronze); border-color: var(--paper) }
 .button:hover { transform: translateY(-3px); box-shadow: 0 6px 14px #33160924 }
-.outline:hover { background: #394f3f0d }
+.outline:hover { background: #7963460d }
 .button:active { transform: scale(.97) }
 
 /* Inside the invitation */
@@ -154,7 +147,7 @@ section:not(.cover),footer { padding: clamp(4.5rem,9vw,9rem) 1.25rem; position: 
 .message { max-width: 36rem; margin: 1rem auto 2rem; line-height: 1.6; text-wrap: pretty }
 .signature { font-size: clamp(3rem,6.1vw,6.2rem); margin-top: .3em }
 .closing { font: italic 600 clamp(1.2rem,2vw,1.6rem) var(--serif); color: #78432b; margin-top: 1.2em }
-.event { color: var(--paper); background: radial-gradient(ellipse at 50% 100%, #47604e, transparent 76%), #314636 }
+.event { color: var(--paper); background: radial-gradient(ellipse at 50% 100%, #846846, transparent 76%), #604a36 }
 .event::after {
   content: ""; position: absolute; inset: 17px; outline: 1px solid #d8bc8766;
   border: 1px solid #d8bc8744; outline-offset: 5px; pointer-events: none;
@@ -179,9 +172,25 @@ section:not(.cover),footer { padding: clamp(4.5rem,9vw,9rem) 1.25rem; position: 
 .venue::after { right: 0; transform: scaleX(-1) }
 address { font-style: normal; margin-block: 1rem 2rem }
 .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .75rem }
-.reply { background: #f4e9db }
-.guest-name { margin: 0 0 1.3rem; text-align: center; color: var(--leaf); font-size: 1.65rem; overflow-wrap: anywhere }
-#verification input[name="digits"] { text-align: center; letter-spacing: .45em; font-size: 1.4rem }
+.reply { background: #f6efe4 }
+.event-reminder { max-width: 38rem; margin: 1.5rem auto 2rem; padding: 1.2rem; border-block: 1px solid var(--rule); font-size: 1.08rem }
+.event-reminder p + p { margin-top: .65rem }
+#reply-date { margin: 1rem auto; max-width: 31rem; font-size: 1.12rem }
+#reply-date time { font-weight: 700; color: var(--bronze) }
+#seat-message p { margin: -.35rem 0 1.2rem; text-align: center; color: var(--bronze); font-style: italic }
+#reply-success::before { content: "♡"; display: block; font: 2rem Georgia, serif; color: var(--gold) }
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.still) #reply-success::before { animation: heart-beat 1s ease-out }
+}
+@keyframes heart-beat { 40% { transform: scale(1.16) } 70% { transform: scale(.98) } }
+#seat-message p, #reply-success { animation: soft-entry .42s ease-out both }
+@keyframes soft-entry { from { opacity: 0; transform: translateY(5px) } }
+.choices label { transition: background-color .25s, border-color .25s }
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.still) .open svg { animation: invite-float 5s ease-in-out infinite }
+}
+@keyframes invite-float { 50% { transform: translateY(-2px) rotate(-4deg) } }
+.event-reminder strong { color: var(--bronze); font-size: .9em }
 #guest-reply, .reply-saved {
   width: min(100%, 34rem); margin: 2rem auto; padding: clamp(1.1rem,4vw,2.3rem);
   border: 1px solid var(--rule); background: var(--paper); border-radius: 1rem;
@@ -197,24 +206,13 @@ address { font-style: normal; margin-block: 1rem 2rem }
 }
 .choices { display: grid; gap: .5rem; margin-top: .4rem }
 .choices label { display: flex; align-items: center; gap: .65em; margin: 0; font: inherit; cursor: pointer }
-.choices input { accent-color: var(--leaf); width: 17px; height: 17px; margin: 0; flex-shrink: 0 }
-.choices label:has(:checked) { background: #e6ede4; border-color: var(--leaf); color: var(--leaf) }
+.choices input { accent-color: var(--gold); width: 17px; height: 17px; margin: 0; flex-shrink: 0 }
+.choices label:has(:checked) { background: #eee5d6; border-color: var(--gold); color: var(--ink) }
 #guest-reply .button { width: 100% }
 #guest-reply .button:disabled { opacity: .75; cursor: progress }
 .reply-error { margin-top: 1rem; color: #942e26 }
-.reply-saved { color: var(--leaf); font-weight: 600 }
-#review-reply dl { margin: 1rem 0; padding: 1.1rem; background: #fff9f0; border-radius: 1rem }
-#review-reply dt { color: var(--leaf); font-size: .95rem }
-#review-reply dd { margin: .15rem 0 .9rem; white-space: pre-wrap; overflow-wrap: anywhere }
-#review-reply dd:last-child { margin-bottom: 0 }
-#review-reply .button { margin-top: 1rem }
-.reply-secondary { display: block; margin: .65rem auto 0; padding: .75rem; color: var(--leaf); background: transparent; border: 0; font: inherit; text-decoration: underline; text-underline-offset: .25em; cursor: pointer }
-.contacts { max-width: 770px; margin: 3rem auto 0; display: grid; grid-template-columns: repeat(2,1fr) }
-.contact + .contact { border-left: 1px solid var(--rule) }
-.contact h3 { font: 600 2rem var(--serif) }
-.number { display: inline-block; padding: .5rem; font-variant-numeric: lining-nums }
-.contact .actions { margin-top: 1rem }
-.contact .button { padding: .65em 1.15em }
+.reply-saved { color: var(--bronze); font-weight: 600 }
+.enquiry-note { max-width: 32rem; margin: 1.6rem auto 0; color: #705446; font: 500 .88rem/1.55 var(--body); text-align: center; text-wrap: balance }
 footer .blooms { z-index: -1; transform-origin: center; top: auto; bottom: -1%; width: min(30vw,430px); rotate: 180deg; animation: none }
 footer .left { scale: -1 1 }
 footer .right { scale: 1 }
@@ -304,8 +302,6 @@ html:lang(th) .button { font-family: var(--body); font-weight: 500 }
   .venue::before,.venue::after { height: 63%; width: 21%; opacity: .38 }
   .actions { gap: .55rem }
   .button:not(.open) { font-size: 1rem; padding-inline: 1.15em }
-  .contacts { grid-template-columns: 1fr; gap: 1.8rem; margin-top: 1.75rem }
-  .contact + .contact { border: 0; border-top: 1px solid var(--rule); padding-top: 1.8rem }
   footer .blooms { width: 45vw }
   footer .signature { font-size: 9.7vw }
   html:lang(th) h1 { font-size: min(13vw,7svh); line-height: 1.42 }
