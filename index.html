@@ -116,10 +116,22 @@
             <span data-ms="Nama penuh (untuk urusan tempat duduk)" data-th="ชื่อและนามสกุล (สำหรับจัดเตรียมที่นั่ง)">Your full name for the seating plan</span>
             <input name="guest" autocomplete="name" maxlength="100" required pattern=".*\S.*">
           </label>
-          <label class="field">
-            <span data-ms="Nombor telefon untuk dihubungi" data-th="หมายเลขโทรศัพท์สำหรับติดต่อกลับ">A phone number where we can reach you</span>
-            <input name="phone" type="tel" autocomplete="tel" maxlength="30" required>
-          </label>
+          <div class="field">
+            <label for="phone" data-ms="Nombor telefon untuk dihubungi" data-th="หมายเลขโทรศัพท์สำหรับติดต่อกลับ">A phone number where we can reach you</label>
+            <div class="phone-entry">
+              <label class="country">
+                <span data-ms="Kod negara" data-th="รหัสประเทศ">Country code</span>
+                <select id="country">
+                  <option value="60" data-ms="Malaysia +60" data-th="มาเลเซีย +60">Malaysia +60</option>
+                  <option value="66" data-ms="Thailand +66" data-th="ไทย +66">Thailand +66</option>
+                  <option value="" data-ms="Lain-lain" data-th="ประเทศอื่น">Other</option>
+                </select>
+              </label>
+              <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="30" required aria-describedby="phone-hint phone-error">
+            </div>
+            <small id="phone-hint" data-ms="Masukkan nombor tempatan atau tampal nombor penuh dengan kod negara (+)." data-th="กรอกเบอร์ในประเทศ หรือวางเบอร์เต็มพร้อมรหัสประเทศ (+)">Enter a local number or paste the full number with its + country code.</small>
+            <p id="phone-error" class="phone-error reply-error" role="alert" hidden data-ms="Sila semak kod negara dan masukkan nombor telefon penuh anda." data-th="กรุณาตรวจสอบรหัสประเทศและกรอกหมายเลขโทรศัพท์ให้ครบ">Please check the country code and enter your full phone number.</p>
+          </div>
           <fieldset>
             <legend data-ms="Adakah anda akan hadir bersama tetamu?" data-th="การเข้าร่วมงาน">How will you be joining us?</legend>
             <div class="choices">
@@ -142,7 +154,6 @@
             <span data-ms="Hantar jawapan" data-th="ส่งคำตอบ">Send my reply</span>
             <span hidden data-ms="Sedang menghantar…" data-th="กำลังส่ง…">Sending…</span>
           </button>
-          <p class="phone-error reply-error" role="alert" hidden data-ms="Sila masukkan nombor telefon dengan 7 hingga 15 digit." data-th="กรุณากรอกหมายเลขโทรศัพท์ 7 ถึง 15 หลัก">Please enter a phone number with 7 to 15 digits.</p>
           <p class="submit-error reply-error" role="alert" hidden data-ms="Maaf, jawapan belum berjaya dihantar. Sila semak sambungan anda dan cuba lagi." data-th="ขออภัย ยังส่งคำตอบไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง">We couldn’t confirm your reply just yet. Please try again.</p>
         </form>
         <div class="reply-saved" id="reply-success" tabindex="-1" role="status" hidden>
@@ -159,7 +170,7 @@
     <div class="divider"><svg aria-hidden="true"><use href="#lotus"/></svg></div>
     <p class="signature"><span data-ms="Lardawan" data-th="ลัดดาวัลย์">Lardawan</span> <i>&amp;</i> <span data-ms="Zackris" data-th="แซคคริส">Zackris</span></p>
     <a href="#home"><svg aria-hidden="true"><use href="#up"/></svg> <span data-ms="Kembali ke atas" data-th="กลับด้านบน">Back to top</span></a>
-    <small class="credit" lang="en">© 2027 · Created by Zackris · <span id="version">v1.0.6</span></small>
+    <small class="credit" lang="en">© 2027 · Created by Zackris · <span id="version">v1.0.7</span></small>
   </footer>
   <dialog id="calendar-options" aria-labelledby="calendar-heading">
     <button type="button" class="close" aria-label="Close"><svg aria-hidden="true"><use href="#close"/></svg></button>

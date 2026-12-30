@@ -64,7 +64,7 @@ document.querySelector(".tools").hidden = false;
 // The publisher fills this public web app URL after checking its health.
 const rsvpEndpoint = "https://script.google.com/macros/s/AKfycbyUkiPZP-SNhG4PNKwExeh2d0wYpVIcM6vOmpiYXCBUPALBvbbKcOuhjkZLWw-bHwmY/exec";
 const reply = document.querySelector("#guest-reply");
-const rsvpService = "lz-wedding-rsvp-v6";
+const rsvpService = "lz-wedding-rsvp-v7";
 function formatDeadline(node) {
   node.textContent = new Intl.DateTimeFormat({ en: "en-GB", ms: "ms-MY", th: "th-TH" }[root.lang],
     { dateStyle: "long", timeZone: "UTC" }).format(new Date(node.dateTime));
@@ -84,6 +84,13 @@ function showSchedule(info) {
     document.querySelector("#reply-closed").hidden = false;
   }
 }
+function validPhone(value) {
+  if (!/^\+[1-9]\d{7,14}$/.test(value)) return false;
+  if (value.startsWith("+60")) return /^\+60(?:1\d{8,9}|[3-9]\d{7,8})$/.test(value);
+  if (value.startsWith("+66")) return /^\+66(?:[689]\d{8}|[23457]\d{7})$/.test(value);
+  return true;
+}
+
 if (rsvpEndpoint) {
   fetch(rsvpEndpoint, { credentials: "omit", cache: "no-store" })
     .then(response => response.json()).then(showSchedule).catch(() => {}); // Each submission also checks the deadline.
@@ -94,6 +101,41 @@ if (rsvpEndpoint) {
   const saved = document.querySelector("#reply-success");
   reply.hidden = false;
   const phoneError = reply.querySelector(".phone-error");
+  const phoneInput = reply.elements.phone;
+  const country = document.querySelector("#country");
+  function contactNumber() {
+    let raw = phoneInput.value.trim().replace(/[๐-๙]/g, d => String(d.charCodeAt(0) - 3664));
+    raw = raw.replace(/[\s().-]/g, "").replace(/^00/, "+");
+    if (!/^\+?\d+$/.test(raw)) return "";
+    if (raw.startsWith("+")) return raw.replace(/^(\+(?:60|66))0/, "$1");
+    const code = country.value;
+    if (!code) return "";
+    if (raw.startsWith(code) && raw.length >= 11) return "+" + raw;
+    return "+" + code + raw.replace(/^0/, "");
+  }
+  function phoneHint() {
+    phoneInput.placeholder = { "60": "012 345 6789", "66": "081 234 5678", "": "+65 8123 4567" }[country.value];
+  }
+  function checkPhone() {
+    const valid = validPhone(contactNumber());
+    phoneInput.setAttribute("aria-invalid", String(!valid));
+    phoneError.hidden = valid;
+    return valid;
+  }
+  phoneHint();
+  country.addEventListener("change", () => {
+    phoneHint();
+    if (phoneInput.value) checkPhone();
+  });
+  phoneInput.addEventListener("input", () => {
+    phoneInput.removeAttribute("aria-invalid");
+    const number = contactNumber();
+    if (/^\s*(?:\+|00)/.test(phoneInput.value) && number.length >= 3) {
+      country.value = ["60", "66"].find(code => number.startsWith("+" + code)) || "";
+      phoneHint();
+    }
+  });
+  phoneInput.addEventListener("blur", () => { if (phoneInput.value) checkPhone(); });
   let replyId;
   const seatMessage = document.querySelector("#seat-message");
   function showSeats() {
@@ -104,19 +146,19 @@ if (rsvpEndpoint) {
   window.addEventListener("pageshow", showSeats);
   showSeats();
   reply.addEventListener("input", () => {
-    error.hidden = phoneError.hidden = true;
+    error.hidden = true;
+    if (document.activeElement === phoneInput) phoneError.hidden = true;
     replyId = undefined;
   });
   reply.addEventListener("submit", async event => {
     event.preventDefault();
     if (submit.disabled || !reply.reportValidity()) return;
     const data = new URLSearchParams(new FormData(reply));
-    const phone = data.get("phone").trim();
-    if (!/^\+?[()0-9 .-]{6,29}$/.test(phone) || !/^\d{7,15}$/.test(phone.replace(/\D/g, ""))) {
-      phoneError.hidden = false;
-      reply.elements.phone.focus();
+    if (!checkPhone()) {
+      phoneInput.focus();
       return;
     }
+    data.set("phone", contactNumber());
     replyId ??= Array.from(crypto.getRandomValues(new Uint8Array(16)),
       byte => byte.toString(16).padStart(2, "0")).join("");
     data.set("replyId", replyId);
