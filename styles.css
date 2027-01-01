@@ -354,8 +354,21 @@ html:lang(th) .button { font-family: var(--body); font-weight: 500 }
 @media (max-width: 760px) {
   :root { --bar: 62px }
   body { font-size: 1.18rem }
-  .cover { height: max(695px,100svh); --scene: 43%; --scale: max(6.95px,1svh) }
-  .cover-copy { height: 60%; padding-top: 54px }
+  /* Let the artwork absorb changes in browser bar height. Keep the text readable
+     and allow normal page scrolling on short screens or with enlarged type. */
+  .cover {
+    display: flex; flex-direction: column; height: auto;
+    min-height: 100vh; min-height: 100dvh; --scale: clamp(5px,1svh,10px);
+  }
+  .cover-copy {
+    height: auto; min-height: 57vh; min-height: 57svh; padding: 70px 0 4px;
+    flex: none; z-index: 1;
+  }
+  .landscape {
+    position: relative; order: 1; height: auto; min-height: 26vh; min-height: 26svh; flex: 1 0 auto;
+  }
+  .landscape img { position: absolute; inset: 0 }
+  .cover .petals { z-index: 0 }
   .emblem svg { height: clamp(36px,5.4svh,56px) }
   .emblem { margin-bottom: 10px }
   .kicker { letter-spacing: .2em; font-size: .83rem }
@@ -391,6 +404,11 @@ html:lang(th) .button { font-family: var(--body); font-weight: 500 }
   html:lang(th) .cover-date { font-size: min(4.1vw,1.15rem) }
   html:lang(th) .kicker { font-size: 1rem }
   html:lang(th) nav { font-size: min(3.8vw,1rem) }
+}
+@media (max-width: 760px) and (max-height: 700px) {
+  h1 { margin-block: 8px }
+  .emblem { margin-bottom: 5px }
+  .open { margin-top: 10px }
 }
 @media (max-width: 360px) {
   .cover-date { gap: .5em; letter-spacing: .025em }

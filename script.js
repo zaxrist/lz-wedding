@@ -389,16 +389,33 @@ for (let i = 0; i < 22; i++) {
     -Math.random() * 17, 11 + Math.random() * 9);
 }
 
-document.querySelector(".open").addEventListener("click", event => {
-  if (root.classList.contains("still") || event.ctrlKey || event.metaKey || event.shiftKey) return;
+document.querySelector(".open").addEventListener("click", async event => {
+  if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.defaultPrevented) return;
+  const link = event.currentTarget;
+  if (!root.classList.contains("still")) scatterPetals(link);
+
+  const android = /Android/i.test(navigator.userAgent);
+  if (!android || !document.fullscreenEnabled || document.fullscreenElement || !root.requestFullscreen) return;
+
+  // Wait for the cover to resize before resolving the invitation's scroll position.
+  event.preventDefault();
+  try {
+    await root.requestFullscreen({ navigationUI: "hide" });
+  } catch {
+    // Embedded browsers may decline full screen. The invitation still opens.
+  }
+  window.location.hash = link.hash;
+});
+
+function scatterPetals(link) {
   const shower = document.createElement("div");
   shower.className = "shower";
   shower.setAttribute("aria-hidden", "true");
-  const button = event.currentTarget.getBoundingClientRect();
+  const button = link.getBoundingClientRect();
   for (let i = 0; i < 46; i++) {
     addPetal(shower, 46 + Math.random() * 8, (Math.random() - .5) * 150, Math.random() * .32, 2);
     shower.lastElementChild.style.top = (button.top + Math.random() * button.height) + "px";
   }
   document.body.append(shower);
   window.setTimeout(() => shower.remove(), 2400);
-});
+}
