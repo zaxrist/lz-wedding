@@ -60,13 +60,13 @@ svg { width: 1.2em; height: 1.2em; flex-shrink: 0; fill: none; stroke: currentCo
 .tools { z-index: 2; position: absolute; top: clamp(15px,3vw,38px); right: clamp(15px,3vw,42px); display: flex; gap: 9px }
 .tools > * {
   position: relative; display: flex; align-items: center; justify-content: center; gap: 7px; font: 700 14px var(--serif);
-  height: 44px; padding: 0 14px; border-radius: 30px; background: #fffcf4f5; border: 1px solid var(--rule);
+  height: 48px; padding: 0 14px; border-radius: 30px; background: #fffcf4f5; border: 1px solid var(--rule);
   box-shadow: 0 3px 15px #4d261622; transition: background .25s;
 }
 .tools > *:hover { background: white }
-#motion { width: 44px; padding: 0 }
+#motion { width: 48px; padding: 0 }
 .tools .language { padding: 0 3px; gap: 0; font: 700 16px "Cormorant Garamond", Georgia, serif }
-.language button { padding: 0 12px; min-width: 44px; height: 100%; border-radius: inherit; white-space: nowrap }
+.language button { padding: 0 12px; min-width: 48px; min-height: 48px; border-radius: inherit; white-space: nowrap }
 .language button[lang="th"] { font: 500 15px "Sarabun", sans-serif }
 .language button:hover { background: #eee6d8 }
 .language button[aria-pressed="true"] { background: var(--bronze); color: white; box-shadow: inset 0 0 0 3px var(--paper) }
@@ -96,8 +96,28 @@ h1 {
   display: flex; align-items: center; gap: .23em; white-space: nowrap;
   margin: calc(2.45 * var(--scale)) 0 calc(1.4 * var(--scale)); color: #5c3225;
 }
-h1 span { animation: lettering 1.45s .2s cubic-bezier(.18,.59,.25,1) backwards }
-h1 span:last-child { animation-delay: .48s }
+#names span, .signature span {
+  display: inline-block;
+  /* Leave room for the calligraphy flourishes beyond the text box. */
+  padding: .18em .24em; margin: -.18em -.24em;
+}
+#names span { animation: ink 1.25s .3s ease-in-out backwards }
+#names span:last-child { animation-delay: 1.65s }
+#names i { animation: soft-entry .45s 1.32s backwards }
+@supports (background-clip: text) {
+  @media (forced-colors: none) {
+    html.motion-on :is(#names,.signature) span {
+      background: linear-gradient(105deg,currentColor 41%,#a66b29 47%,#e3b45d 50%,#a66b29 53%,currentColor 59%) 100% 50% / 300% 100% no-repeat;
+      background-clip: text; -webkit-text-fill-color: transparent;
+      animation: foil 18s 5s ease-in-out infinite;
+    }
+    html.motion-on #names span {
+      animation: ink 1.25s .3s ease-in-out backwards, foil 18s 5s ease-in-out infinite;
+    }
+    html.motion-on #names span:last-child { animation-delay: 1.65s, 6.1s }
+    html.motion-on .signature span:last-child { animation-delay: 6.1s }
+  }
+}
 h1 i, .signature i, .monogram i { font: italic 500 .65em/1 "Cormorant Garamond",Georgia,serif; color: var(--gold) }
 .cover-date {
   display: flex; gap: .95em; align-items: center; font: 600 clamp(17px, min(1.8vw,2.9svh),32px)/1.25 var(--serif);
@@ -106,7 +126,7 @@ h1 i, .signature i, .monogram i { font: italic 500 .65em/1 "Cormorant Garamond",
 .cover-date b { width: .26em; height: .26em; transform: rotate(45deg); background: var(--gold) }
 .cover-copy time { animation-delay: .48s }
 .button {
-  min-height: 50px; display: inline-flex; align-items: center; justify-content: center; gap: .65em;
+  min-height: 56px; display: inline-flex; align-items: center; justify-content: center; gap: .65em;
   border: 1px solid var(--gold); padding: .76em 1.6em; border-radius: 40px; background: var(--bronze); color: #fffcf4;
   font: 700 1.04rem/1.25 var(--serif); letter-spacing: .025em;
   transition: transform .3s, box-shadow .3s, background .3s;
@@ -130,7 +150,7 @@ nav {
   border-block: 1px solid var(--rule); display: flex; align-items: center; gap: clamp(1rem,4vw,4rem);
   padding-inline: max(5vw,(100vw - 1120px)/2); font: 700 1rem var(--serif); text-transform: uppercase; letter-spacing: .12em;
 }
-nav a, footer a { display: inline-flex; align-items: center; min-height: 44px; transition: color .3s }
+nav a, footer a { display: inline-flex; align-items: center; min-height: 48px; transition: color .3s }
 nav a:hover, nav [aria-current], footer a:hover, .number:hover { color: #98562f; text-decoration: underline; text-underline-offset: .35em }
 .monogram { margin-right: auto; text-transform: none; font: 400 2.1rem var(--script); letter-spacing: 0; gap: .18em }
 section:not(.cover),footer { padding: clamp(4.5rem,9vw,9rem) 1.25rem; position: relative; overflow: hidden; isolation: isolate }
@@ -178,11 +198,15 @@ address { font-style: normal; margin-block: 1rem 2rem }
 #reply-date { margin: 1rem auto; max-width: 31rem; font-size: 1.12rem }
 #reply-date time { font-weight: 700; color: var(--bronze) }
 #seat-message p { margin: -.35rem 0 1.2rem; text-align: center; color: var(--bronze); font-style: italic }
-#reply-success::before { content: "♡"; display: block; font: 2rem Georgia, serif; color: var(--gold) }
-@media (prefers-reduced-motion: no-preference) {
-  html:not(.still) #reply-success::before { animation: heart-beat 1s ease-out }
+.heart { display: block; width: 5rem; height: auto; margin: 0 auto .4rem; color: var(--gold) }
+.heart-center, .heart-petals { transform-origin: center }
+.heart-center { animation: bloom 1s ease-out backwards }
+.heart-petals { animation: bloom 1.15s .18s ease-out backwards }
+@keyframes bloom {
+  from { opacity: 0; transform: scale(.2) }
+  65% { transform: scale(1.06) }
+  to { opacity: 1; transform: scale(1) }
 }
-@keyframes heart-beat { 40% { transform: scale(1.16) } 70% { transform: scale(.98) } }
 #seat-message p, #reply-success { animation: soft-entry .42s ease-out both }
 @keyframes soft-entry { from { opacity: 0; transform: translateY(5px) } }
 .choices label { transition: background-color .25s, border-color .25s }
@@ -225,7 +249,7 @@ address { font-style: normal; margin-block: 1rem 2rem }
 #guest-reply .button:disabled { opacity: .75; cursor: progress }
 .reply-error { margin-top: 1rem; color: #942e26 }
 .reply-saved { color: var(--bronze); font-weight: 600 }
-.enquiry-note { max-width: 32rem; margin: 1.6rem auto 0; color: #705446; font: 500 .88rem/1.55 var(--body); text-align: center; text-wrap: balance }
+.enquiry-note { max-width: 36rem; margin: 1.6rem auto 0; color: #624536; font: 600 1rem/1.6 var(--body); text-align: center; text-wrap: balance }
 footer .blooms { z-index: -1; transform-origin: center; top: auto; bottom: -1%; width: min(30vw,430px); rotate: 180deg; animation: none }
 footer .left { scale: -1 1 }
 footer .right { scale: 1 }
@@ -254,7 +278,42 @@ html:has(dialog[open]) { overflow: hidden }
 .reveal.seen { animation: arrive .95s cubic-bezier(.2,.7,.2,1) both }
 @keyframes settle { from { transform: scale(1.035); opacity: .25 } }
 @keyframes arrive { from { opacity: 0; transform: translateY(24px) } }
-@keyframes lettering { from { opacity: 0; filter: blur(5px); transform: translateY(12px) } }
+@keyframes ink {
+  from { clip-path: polygon(0 0,0 0,-12% 100%,0 100%) }
+  to { clip-path: polygon(0 0,112% 0,100% 100%,0 100%) }
+}
+@keyframes foil {
+  0% { background-position: 100% 50% }
+  9%,100% { background-position: 0% 50% }
+}
+html.motion-on .cover .blooms {
+  animation: unfurl 1.6s ease-out both, breeze 9s 1.6s ease-in-out infinite;
+}
+html.motion-on .cover .right { animation-duration: 1.6s, 11s }
+html.motion-on footer .blooms { animation: breeze 10s ease-in-out infinite }
+@keyframes breeze {
+  30% { transform: rotate(1.1deg) }
+  72% { transform: rotate(-.8deg) }
+}
+.firefly {
+  position: absolute; width: 4px; height: 4px; border-radius: 50%; pointer-events: none;
+  background: #fffbd4; box-shadow: 0 0 5px 2px #ffdf83,0 0 13px 5px #ffbd4c88;
+  opacity: 0; animation: flicker 10s ease-in-out infinite;
+}
+@keyframes flicker {
+  0%,55%,100% { opacity: 0 }
+  16% { opacity: .9; transform: translate(10px,-12px) }
+  27% { opacity: .28; transform: translate(8px,-18px) }
+  39% { opacity: .8; transform: translate(-4px,-26px) }
+  55% { transform: translate(-9px,-35px) }
+}
+html.motion-on :is(.cover-copy,.seen) :is(.ruled,.divider)::before,
+html.motion-on :is(.cover-copy,.seen) :is(.ruled,.divider)::after {
+  animation: gild 1.35s .25s ease-out backwards;
+}
+@keyframes gild {
+  from { clip-path: polygon(100% 43%,100% 43%,100% 0,100% 50%,100% 100%,100% 57%,100% 57%) }
+}
 @keyframes unfurl { from { opacity: 0; transform: translateY(-15%) rotate(-4deg) } }
 @keyframes glint { 0%,36%,100% { opacity: 0; transform: scale(.2) } 17% { opacity: 1; transform: scale(1.2) } }
 @keyframes drift {
@@ -272,6 +331,16 @@ html:has(dialog[open]) { overflow: hidden }
 .still .petals, .still .shower, .still .emblem::after { display: none }
 @media (prefers-reduced-motion: reduce) {
   html:not(.motion-on), html:not(.motion-on) * { animation: none !important; transition: none !important; scroll-behavior: auto }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.still) nav a[href="#rsvp"] { animation: rsvp-beacon 16s ease-in-out infinite }
+}
+@keyframes rsvp-beacon {
+  0%, 82%, 100% { text-shadow: 0 0 0 transparent }
+  86% { text-shadow: 0 0 10px #e4bd756e }
+  90% { text-shadow: 0 0 2px #e4bd7535 }
+  94% { text-shadow: 0 0 8px #e4bd7555 }
 }
 
 :lang(th) :is(.kicker, .cover-date, nav, .clock, .button) { letter-spacing: normal }
@@ -301,8 +370,8 @@ html:lang(th) .button { font-family: var(--body); font-weight: 500 }
   }
   h1 i { font-size: .48em; line-height: .88 }
   .cover-date { font-size: clamp(.83rem,3.8vw,1.18rem); gap: .65em; letter-spacing: .06em }
-  .open { margin-top: calc(2.5 * var(--scale)); min-height: 49px; padding-inline: 1.75em }
-  nav { font-size: clamp(.78rem,3.3vw,.95rem); letter-spacing: .055em; gap: 4vw }
+  .open { margin-top: calc(2.5 * var(--scale)); min-height: 56px; padding-inline: 1.75em }
+  nav { font-size: clamp(.85rem,3.3vw,1rem); letter-spacing: .04em; gap: 3vw }
   .monogram { font-size: 1.7rem }
   .letter::before,.letter::after { width: 55%; top: 0; left: 0 }
   .letter::after { top: auto; left: auto; bottom: 0; right: 0 }
@@ -311,10 +380,10 @@ html:lang(th) .button { font-family: var(--body); font-weight: 500 }
   .signature { font-size: 9.8vw }
   .clock { font-size: .68rem; letter-spacing: .05em; margin: 2rem auto }
   .event h2 { font-size: clamp(2rem,8.5vw,3.4rem) }
-  .event p:not(.kicker) { font-size: 1.05rem }
+  .event p:not(.kicker) { font-size: 1.1rem }
   .venue::before,.venue::after { height: 63%; width: 21%; opacity: .38 }
   .actions { gap: .55rem }
-  .button:not(.open) { font-size: 1rem; padding-inline: 1.15em }
+  .button:not(.open) { font-size: 1.02rem; padding-inline: 1.15em }
   footer .blooms { width: 45vw }
   footer .signature { font-size: 9.7vw }
   html:lang(th) h1 { font-size: min(13vw,7svh); line-height: 1.42 }

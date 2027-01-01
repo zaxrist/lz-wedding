@@ -219,7 +219,7 @@ if (rsvpEndpoint) {
   }
 
   function finish(choice) {
-    for (const item of saved.children) item.hidden = item.dataset.choice !== choice;
+    for (const item of saved.querySelectorAll("[data-choice]")) item.hidden = item.dataset.choice !== choice;
     reply.reset();
     previous = undefined;
     reply.hidden = true;
@@ -368,6 +368,18 @@ function addPetal(container, position, wind, delay, duration) {
   petal.style.setProperty("--delay", delay + "s");
   petal.style.setProperty("--duration", duration + "s");
   container.append(petal);
+}
+
+const garden = document.querySelector(".landscape");
+for (let i = 0; i < 12; i++) {
+  const light = document.createElement("i");
+  light.className = "firefly";
+  const edge = 5 + Math.random() * 26;
+  light.style.left = (i % 2 ? edge : 100 - edge) + "%";
+  light.style.top = (32 + Math.random() * 58) + "%";
+  light.style.animationDelay = -i * 2.37 + "s";
+  light.style.animationDuration = (8 + Math.random() * 6) + "s";
+  garden.append(light);
 }
 
 const petals = document.querySelector(".petals");

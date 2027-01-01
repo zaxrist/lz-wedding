@@ -10,9 +10,9 @@
   <link rel="preload" as="image" href="assets/garden.jpg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=v1.0.8">
+  <link rel="stylesheet" href="styles.css?v=v1.0.9">
   <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&amp;family=Great+Vibes&amp;family=Noto+Serif+Thai:wght@500;600&amp;family=Sarabun:wght@400;500&amp;display=swap">
-  <script src="script.js?v=v1.0.8" defer></script>
+  <script src="script.js?v=v1.0.9" defer></script>
 </head>
 <body>
   <svg class="library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -58,7 +58,7 @@
     <nav aria-label="Invitation">
       <a class="monogram" href="#home" lang="en">L <i>&amp;</i> Z</a>
       <a href="#details"><span data-ms="Tarikh" data-th="วันงาน">The day</span></a>
-      <a href="#venue"><span data-ms="Lokasi" data-th="สถานที่">Venue</span></a>
+      <a href="#venue"><span data-ms="Arah" data-th="เส้นทาง">Directions</span></a>
       <a href="#rsvp"><span data-ms="Kehadiran" data-th="ตอบรับ">RSVP</span></a>
     </nav>
     <section id="invitation" class="letter">
@@ -183,12 +183,21 @@
           <p class="submit-error reply-error" role="alert" hidden data-ms="Jawapan anda mungkin sudah disimpan. Sila tekan butang hantar sekali lagi tanpa mengubah maklumat atau memuat semula halaman ini." data-th="ระบบอาจบันทึกคำตอบแล้ว กรุณากดส่งอีกครั้งโดยไม่แก้ไขข้อมูลหรือโหลดหน้าใหม่">Your reply may already be saved. Please tap Send again without changing your details or refreshing this page.</p>
         </form>
         <div class="reply-saved" id="reply-success" tabindex="-1" role="status" hidden>
+          <svg class="heart" viewBox="-36 -30 72 60" aria-hidden="true">
+            <g class="heart-petals" fill="currentColor" stroke="none">
+              <path id="petal" d="M0 -16Q-6 -21 0 -28Q6 -21 0 -16"/>
+              <use href="#petal" transform="rotate(45)"/><use href="#petal" transform="rotate(-45)"/>
+              <use href="#petal" transform="rotate(85)"/><use href="#petal" transform="rotate(-85)"/>
+              <use href="#petal" transform="rotate(125)"/><use href="#petal" transform="rotate(-125)"/>
+            </g>
+            <path class="heart-center" fill="#f5c4ad" d="M0 15C-4 11 -16 4 -16 -5C-16 -15 -5 -16 0 -9C5 -16 16 -15 16 -5C16 4 4 11 0 15Z"/>
+          </svg>
           <p hidden data-choice="solo" data-ms="Terima kasih! Kami telah mencatat kehadiran anda. Jumpa pada 19 Mei nanti!" data-th="ขอบคุณที่ตอบรับค่ะ เราบันทึกไว้แล้ว 1 ที่นั่ง แล้วพบกันวันที่ 19 พฤษภาคมนะคะ">Thank you! We’ve saved your RSVP for one. See you on 19 May!</p>
           <p hidden data-choice="plus-one" data-ms="Terima kasih! Kami telah mencatat kehadiran anda berdua. Jumpa pada 19 Mei nanti!" data-th="ขอบคุณที่ตอบรับค่ะ เราบันทึกไว้แล้ว 2 ที่นั่ง แล้วพบกันวันที่ 19 พฤษภาคมนะคะ">Thank you! We’ve saved your RSVP for two. We can’t wait to celebrate with you both on 19 May!</p>
           <p hidden data-choice="no" data-ms="Terima kasih kerana memaklumkan kami. Semoga kita dapat berjumpa tidak lama lagi!" data-th="ขอบคุณที่แจ้งให้เราทราบค่ะ หวังว่าจะได้พบกันเร็ว ๆ นี้นะคะ">Thank you for letting us know. We’ll miss you and hope to see you soon!</p>
         </div>
         <button class="secondary" id="review-again" type="button" hidden data-ms="Semak jawapan saya" data-th="ตรวจสอบคำตอบของฉัน">Review my RSVP</button>
-        <p class="enquiry-note" data-ms="Kami sangat teruja untuk meraikannya bersama anda! Jika ada pertanyaan atau ingin mengetahui lebih lanjut, sila hubungi pengantin lelaki, Lardawan." data-th="เราตื่นเต้นและยินดีอย่างยิ่งที่จะได้ฉลองร่วมกับคุณ! หากมีคำถามหรือต้องการข้อมูลเพิ่มเติม ติดต่อคุณลัดดาวัลย์ เจ้าบ่าวได้เลย">We’re so excited to celebrate with you! If you have any questions or would like to know more, please feel free to contact Lardawan, the groom.</p>
+        <p class="enquiry-note" data-ms="Kami amat berbesar hati untuk meraikannya bersama anda! Jika ada pertanyaan atau ingin mengetahui lebih lanjut, sila hubungi pengantin perempuan, Lardawan." data-th="เรารู้สึกเป็นเกียรติอย่างยิ่งที่ได้ร่วมฉลองกับคุณ! หากมีคำถามหรือต้องการข้อมูลเพิ่มเติม กรุณาติดต่อคุณลัดดาวัลย์ เจ้าสาว">We’d be delighted to celebrate with you! If you have any questions or would like to know more, please feel free to contact Lardawan, the bride.</p>
       </div>
     </section>
   </main>
@@ -197,7 +206,7 @@
     <div class="divider"><svg aria-hidden="true"><use href="#lotus"/></svg></div>
     <p class="signature"><span data-ms="Lardawan" data-th="ลัดดาวัลย์">Lardawan</span> <i>&amp;</i> <span data-ms="Zackris" data-th="แซคคริส">Zackris</span></p>
     <a href="#home"><svg aria-hidden="true"><use href="#up"/></svg> <span data-ms="Kembali ke atas" data-th="กลับด้านบน">Back to top</span></a>
-    <small class="credit" lang="en">© 2027 · Created by Zackris · <span id="version">v1.0.8</span></small>
+    <small class="credit" lang="en">© 2027 · Created by Zackris · <span id="version">v1.0.9</span></small>
   </footer>
   <dialog id="calendar-options" aria-labelledby="calendar-heading">
     <button type="button" class="close" aria-label="Close"><svg aria-hidden="true"><use href="#close"/></svg></button>
